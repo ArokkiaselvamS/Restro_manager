@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>RestroManager — Hotel Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#080b12;color:#e2e8f5;min-height:100vh;overflow:hidden}
+:root{
+  --bg:#080b12;--s1:#0d111c;--s2:#121827;--s3:#18202f;--s4:#1e2840;
+  --br:#1e2840;--br2:#2a3755;--br3:#374d75;
+  --gold:#e8a838;--gold2:#f5c55a;--gold3:#fad580;--goldbg:rgba(232,168,56,0.1);--goldbdr:rgba(232,168,56,0.25);
+  --emerald:#10b981;--emrbg:rgba(16,185,129,0.1);--emrddr:rgba(16,185,129,0.25);
+  --sapphire:#3b82f6;--sapbg:rgba(59,130,246,0.1);--sapddr:rgba(59,130,246,0.25);
+  --ruby:#ef4444;--rubybg:rgba(239,68,68,0.1);--rubyddr:rgba(239,68,68,0.25);
+  --violet:#8b5cf6;--vltbg:rgba(139,92,246,0.1);--vltddr:rgba(139,92,246,0.25);
+  --cyan:#06b6d4;--cyanbg:rgba(6,182,212,0.1);--cyanddr:rgba(6,182,212,0.25);
+  --rose:#f43f5e;--rosebg:rgba(244,63,94,0.1);
+  --t1:#e2e8f5;--t2:#7c8db5;--t3:#3d4f75;--t4:#232d45;
+  --r:8px;--r2:12px;--r3:16px;
+  --transition:0.18s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--br2);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--br3)}
+
+/* LAYOUT */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:230px;background:var(--s1);border-right:1px solid var(--br);display:flex;flex-direction:column;flex-shrink:0;transition:width var(--transition)}
+.sidebar.collapsed{width:64px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
+.topbar{padding:12px 24px;border-bottom:1px solid var(--br);display:flex;align-items:center;justify-content:space-between;background:var(--s1);flex-shrink:0;gap:12px}
+.content{padding:22px 24px;overflow-y:auto;flex:1}
+.wrap-rel{position:relative;flex:1;display:flex;flex-direction:column;overflow:hidden}
+
+/* SIDEBAR */
+.sb-brand{padding:18px 16px 14px;border-bottom:1px solid var(--br);display:flex;align-items:center;gap:10px}
+.sb-logo-icon{width:36px;height:36px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;font-family:'Playfair Display',serif;font-weight:900;color:#080b12}
+.sb-logo-text{overflow:hidden}
+.sb-logo-name{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--gold);white-space:nowrap}
+.sb-logo-sub{font-size:10px;color:var(--t3);white-space:nowrap;margin-top:1px}
+.sb-role{padding:10px 12px;margin:10px 10px 4px;border-radius:var(--r2);display:flex;align-items:center;gap:8px}
+.sb-role-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sb-role-info{overflow:hidden}
+.sb-role-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-role-tag{font-size:10px;color:var(--t3);font-weight:500;text-transform:uppercase;letter-spacing:0.6px}
+.sb-nav{padding:8px 10px;flex:1;overflow-y:auto}
+.sb-section{font-size:9px;color:var(--t4);text-transform:uppercase;letter-spacing:1px;font-weight:700;padding:8px 4px 4px;margin-bottom:2px}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--r);cursor:pointer;color:var(--t2);font-size:13px;font-weight:500;transition:all var(--transition);margin-bottom:1px;position:relative;overflow:hidden;white-space:nowrap}
+.ni:hover{background:var(--s3);color:var(--t1)}
+.ni.active{color:var(--t1)}
+.ni-icon{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+.ni-badge{position:absolute;right:8px;top:50%;transform:translateY(-50%);min-width:18px;height:18px;border-radius:9px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.sb-footer{padding:10px;border-top:1px solid var(--br)}
+.sb-status-pill{display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:var(--r);margin-bottom:8px;font-size:12px}
+.lo-btn{width:100%;padding:8px;background:var(--rubybg);color:var(--ruby);border:1px solid var(--rubyddr);border-radius:var(--r);cursor:pointer;font-size:12px;font-weight:700;transition:all var(--transition);font-family:'DM Sans',sans-serif}
+.lo-btn:hover{background:rgba(239,68,68,0.18)}
+
+/* TOPBAR */
+.tb-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--t1)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.tb-search{background:var(--s2);border:1px solid var(--br);border-radius:var(--r);padding:7px 12px 7px 34px;color:var(--t1);font-size:12px;outline:none;width:200px;transition:all var(--transition);font-family:'DM Sans',sans-serif}
+.tb-search:focus{border-color:var(--gold);width:240px}
+.tb-search-wrap{position:relative}
+.tb-search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--t3);pointer-events:none}
+.tb-btn{width:34px;height:34px;border-radius:var(--r);background:var(--s2);border:1px solid var(--br);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--t2);transition:all var(--transition);position:relative}
+.tb-btn:hover{background:var(--s3);color:var(--t1)}
+.tb-notif-dot{width:7px;height:7px;background:var(--ruby);border-radius:50%;position:absolute;top:5px;right:5px;border:1.5px solid var(--s1)}
+.tb-clock{font-family:'DM Mono',monospace;font-size:12px;color:var(--t3);background:var(--s2);border:1px solid var(--br);border-radius:var(--r);padding:6px 10px}
+
+/* CARDS & STATS */
+.pgrid{display:grid;gap:12px;margin-bottom:20px}
+.pgrid-4{grid-template-columns:repeat(4,1fr)}
+.pgrid-3{grid-template-columns:repeat(3,1fr)}
+.pgrid-2{grid-template-columns:1fr 1fr}
+.sc{border-radius:var(--r2);padding:16px;border:1px solid var(--br);position:relative;overflow:hidden;transition:border-color var(--transition)}
+.sc:hover{border-color:var(--br2)}
+.sc-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.sc-label{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:0.8px;font-weight:700;margin-bottom:5px}
+.sc-val{font-size:28px;font-weight:700;color:var(--t1);line-height:1}
+.sc-sub{font-size:11px;color:var(--t2);margin-top:5px}
+.sc-trend{font-size:11px;font-weight:600;margin-top:4px}
+.card{background:var(--s1);border:1px solid var(--br);border-radius:var(--r2);padding:18px;margin-bottom:14px}
+.card-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card-title-left{display:flex;align-items:center;gap:8px}
+.card-sub{font-size:11px;color:var(--t3);font-weight:400}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:0.3px;white-space:nowrap}
+.b-gold{background:var(--goldbg);color:var(--gold);border:1px solid var(--goldbdr)}
+.b-em{background:var(--emrbg);color:var(--emerald);border:1px solid var(--emrddr)}
+.b-sap{background:var(--sapbg);color:var(--sapphire);border:1px solid var(--sapddr)}
+.b-ruby{background:var(--rubybg);color:var(--ruby);border:1px solid var(--rubyddr)}
+.b-vlt{background:var(--vltbg);color:var(--violet);border:1px solid var(--vltddr)}
+.b-cyan{background:var(--cyanbg);color:var(--cyan);border:1px solid var(--cyanddr)}
+.b-gray{background:rgba(124,141,181,0.1);color:var(--t2);border:1px solid rgba(124,141,181,0.2)}
+.dot{width:5px;height:5px;border-radius:50%;display:inline-block;flex-shrink:0}
+.d-gold{background:var(--gold)}.d-em{background:var(--emerald)}.d-sap{background:var(--sapphire)}.d-ruby{background:var(--ruby)}.d-vlt{background:var(--violet)}.d-cyan{background:var(--cyan)}
+
+/* STATUS BADGE HELPER */
+.status-pending{background:rgba(124,141,181,0.1);color:var(--t2);border:1px solid rgba(124,141,181,0.2)}
+.status-preparing{background:var(--goldbg);color:var(--gold);border:1px solid var(--goldbdr)}
+.status-ready{background:var(--sapbg);color:var(--sapphire);border:1px solid var(--sapddr)}
+.status-billed{background:var(--vltbg);color:var(--violet);border:1px solid var(--vltddr)}
+.status-paid{background:var(--emrbg);color:var(--emerald);border:1px solid var(--emrddr)}
+.status-cancelled{background:var(--rubybg);color:var(--ruby);border:1px solid var(--rubyddr)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all var(--transition);font-family:'DM Sans',sans-serif;white-space:nowrap;user-select:none}
+.btn-gold{background:var(--gold);color:#080b12}.btn-gold:hover{background:var(--gold2)}
+.btn-em{background:var(--emrbg);color:var(--emerald);border:1px solid var(--emrddr)}.btn-em:hover{background:var(--emrddr)}
+.btn-sap{background:var(--sapbg);color:var(--sapphire);border:1px solid var(--sapddr)}.btn-sap:hover{background:rgba(59,130,246,0.18)}
+.btn-ruby{background:var(--rubybg);color:var(--ruby);border:1px solid var(--rubyddr)}.btn-ruby:hover{background:rgba(239,68,68,0.18)}
+.btn-vlt{background:var(--vltbg);color:var(--violet);border:1px solid var(--vltddr)}.btn-vlt:hover{background:rgba(139,92,246,0.18)}
+.btn-cyan{background:var(--cyanbg);color:var(--cyan);border:1px solid var(--cyanddr)}
+.btn-ghost{background:var(--s3);color:var(--t2);border:1px solid var(--br)}.btn-ghost:hover{color:var(--t1);border-color:var(--br2)}
+.btn-outline{background:transparent;color:var(--t2);border:1px solid var(--br)}.btn-outline:hover{background:var(--s2);color:var(--t1)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.btn-lg{padding:11px 20px;font-size:14px;border-radius:10px}
+.btn-icon{width:32px;height:32px;padding:0;border-radius:var(--r)}
+.btn:disabled{opacity:0.35;cursor:not-allowed;pointer-events:none}
+
+/* INPUTS */
+.inp{background:var(--s2);border:1px solid var(--br);color:var(--t1);border-radius:var(--r);padding:9px 12px;font-size:13px;outline:none;width:100%;transition:all var(--transition);font-family:'DM Sans',sans-serif}
+.inp:focus{border-color:var(--gold);background:var(--s3)}
+.inp::placeholder{color:var(--t4)}
+.sel{background:var(--s2);border:1px solid var(--br);color:var(--t1);border-radius:var(--r);padding:9px 12px;font-size:13px;outline:none;width:100%;cursor:pointer;font-family:'DM Sans',sans-serif}
+.sel:focus{border-color:var(--gold)}
+.fg{margin-bottom:13px}
+.fl{font-size:10px;color:var(--t2);font-weight:700;margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* MODAL */
+.modal-overlay{position:absolute;inset:0;background:rgba(0,0,0,0.75);display:flex;align-items:flex-start;justify-content:center;z-index:200;padding:20px;overflow-y:auto;backdrop-filter:blur(2px)}
+.modal{background:var(--s1);border:1px solid var(--br2);border-radius:var(--r3);padding:24px;width:100%;max-width:520px;margin:auto;animation:modalIn 0.2s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:translateY(0)}}
+.modal-title{font-size:16px;font-weight:700;color:var(--t1);margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;font-family:'Playfair Display',serif}
+.modal-close{background:none;border:none;color:var(--t3);cursor:pointer;font-size:20px;line-height:1;transition:color var(--transition)}
+.modal-close:hover{color:var(--t1)}
+.modal-footer{display:flex;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--br)}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:0.7px;font-weight:700;padding:0 10px 10px;text-align:left;border-bottom:1px solid var(--br)}
+td{padding:11px 10px;font-size:13px;color:var(--t2);border-bottom:1px solid rgba(30,40,64,0.8);transition:all var(--transition)}
+th:first-child,td:first-child{padding-left:0}
+tr:last-child td{border-bottom:none}
+tr:hover td{color:var(--t1);background:rgba(255,255,255,0.015)}
+
+/* ORDER CARDS */
+.oc{padding:14px;background:var(--s2);border:1px solid var(--br);border-radius:var(--r2);margin-bottom:10px;transition:all var(--transition)}
+.oc:hover{border-color:var(--br2);background:var(--s3)}
+.oc-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.oc-id{font-size:13px;font-weight:700;color:var(--t1);font-family:'DM Mono',monospace}
+.oc-items{font-size:12px;color:var(--t2)}
+.oc-item-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(30,40,64,0.6);font-size:12px;color:var(--t2)}
+.oc-item-row:last-child{border-bottom:none}
+.oc-foot{display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:9px;border-top:1px solid var(--br)}
+
+/* MENU GRID */
+.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menu-card{background:var(--s2);border:1px solid var(--br);border-radius:var(--r2);padding:13px;cursor:pointer;transition:all var(--transition);position:relative}
+.menu-card:hover{border-color:var(--gold);transform:translateY(-1px)}
+.menu-card.sel{border-color:var(--gold);background:var(--goldbg)}
+.menu-card-cat{font-size:9px;color:var(--t3);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:3px}
+.menu-card-name{font-size:12px;font-weight:600;color:var(--t1);margin-bottom:3px;line-height:1.3}
+.menu-card-price{font-size:14px;font-weight:700;color:var(--gold)}
+.qty-ctrl{display:flex;align-items:center;gap:7px;margin-top:8px}
+.qty-btn{width:24px;height:24px;border-radius:50%;border:1px solid var(--br2);background:var(--s3);color:var(--t1);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;transition:all var(--transition);line-height:1}
+.qty-btn:hover{background:var(--gold);border-color:var(--gold);color:#080b12}
+.qty-val{font-size:13px;font-weight:700;color:var(--t1);min-width:20px;text-align:center;font-family:'DM Mono',monospace}
+
+/* RECEIPT */
+.receipt-paper{background:#fefefe;color:#111;border-radius:var(--r2);padding:26px 22px;font-family:'DM Mono',monospace;max-width:360px;margin:0 auto}
+.rcp-header{text-align:center;margin-bottom:4px}
+.rcp-name{font-size:20px;font-weight:700;color:#111;font-family:'Playfair Display',serif;letter-spacing:1px}
+.rcp-tagline{font-size:10px;color:#666;margin-top:2px;font-family:'DM Mono',monospace}
+.rcp-addr{font-size:9px;color:#888;margin-top:4px;line-height:1.6}
+.rcp-sep{border:none;border-top:1px dashed #bbb;margin:10px 0}
+.rcp-sep-solid{border:none;border-top:2px solid #111;margin:10px 0}
+.rcp-meta{display:flex;justify-content:space-between;font-size:10px;color:#555;margin-bottom:2px}
+.rcp-section{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#aaa;text-align:center;margin:10px 0 6px}
+.rcp-item{display:flex;font-size:11px;color:#222;padding:3px 0;gap:4px}
+.rcp-item-name{flex:1}
+.rcp-item-qty{width:25px;text-align:center;color:#666}
+.rcp-item-rate{width:52px;text-align:right;color:#666}
+.rcp-item-amt{width:55px;text-align:right;font-weight:700}
+.rcp-row{display:flex;justify-content:space-between;font-size:11px;padding:2px 0;color:#444}
+.rcp-total{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:#111;padding:8px 0;border-top:2px solid #111;border-bottom:2px solid #111;margin:6px 0}
+.rcp-pay{text-align:center;margin:10px 0 6px}
+.rcp-pay-badge{display:inline-block;padding:4px 16px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:0.8px;font-family:'DM Mono',monospace}
+.rcp-footer{text-align:center;font-size:9px;color:#999;line-height:1.8;margin-top:10px}
+.rcp-barcode{display:flex;align-items:flex-end;justify-content:center;gap:1px;margin:12px 0 4px;height:32px}
+.bc-bar{background:#111;border-radius:0}
+.rcp-code{text-align:center;font-size:9px;color:#aaa;letter-spacing:2px}
+
+/* CHEF CARDS */
+.chef-card{background:var(--s2);border:1px solid var(--br);border-radius:var(--r2);padding:14px;text-align:center;transition:all var(--transition)}
+.chef-card:hover{border-color:var(--br2)}
+.chef-avatar{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;margin:0 auto 8px;color:#fff;font-family:'DM Mono',monospace}
+.chef-name{font-size:12px;font-weight:600;color:var(--t1);margin-bottom:6px}
+
+/* TABLE GRID */
+.table-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.tbl-card{border:1px solid var(--br);border-radius:var(--r2);padding:14px;text-align:center;cursor:pointer;transition:all var(--transition);background:var(--s2)}
+.tbl-card:hover{border-color:var(--br2);transform:translateY(-1px)}
+.tbl-card.occupied{border-color:var(--goldbdr);background:var(--goldbg)}
+.tbl-card.reserved{border-color:var(--sapddr);background:var(--sapbg)}
+.tbl-num{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;margin-bottom:3px}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--s2);border-radius:var(--r2);padding:3px;margin-bottom:16px;border:1px solid var(--br)}
+.tab{padding:7px 14px;border-radius:var(--r);font-size:12px;font-weight:600;cursor:pointer;color:var(--t2);transition:all var(--transition)}
+.tab:hover{color:var(--t1)}
+.tab.active{background:var(--gold);color:#080b12}
+
+/* TOASTS / NOTIFICATIONS */
+.toast-container{position:absolute;top:70px;right:16px;z-index:300;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:var(--s1);border:1px solid var(--br2);border-radius:var(--r2);padding:10px 14px;font-size:12px;color:var(--t1);min-width:240px;max-width:300px;animation:toastIn 0.25s ease;pointer-events:all;display:flex;align-items:center;gap:8px}
+.toast-icon{font-size:16px;flex-shrink:0}
+.toast-msg{flex:1}
+.toast-close{cursor:pointer;color:var(--t3);font-size:14px;flex-shrink:0}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.success{border-left:3px solid var(--emerald)}
+.toast.info{border-left:3px solid var(--sapphire)}
+.toast.warn{border-left:3px solid var(--gold)}
+.toast.error{border-left:3px solid var(--ruby)}
+
+/* NOTIF DROPDOWN */
+.notif-panel{position:absolute;right:0;top:calc(100% + 8px);width:320px;background:var(--s1);border:1px solid var(--br2);border-radius:var(--r3);box-shadow:0 8px 30px rgba(0,0,0,0.5);z-index:150;overflow:hidden;animation:modalIn 0.15s ease}
+.notif-header{padding:12px 14px;border-bottom:1px solid var(--br);display:flex;justify-content:space-between;align-items:center}
+.notif-item{padding:10px 14px;border-bottom:1px solid rgba(30,40,64,0.5);font-size:12px;display:flex;gap:10px;transition:background var(--transition);cursor:pointer}
+.notif-item:hover{background:var(--s2)}
+.notif-item:last-child{border-bottom:none}
+.notif-dot-badge{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px}
+
+/* ANALYTICS */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;margin-top:10px}
+.bar-wrap{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px}
+.bar{border-radius:4px 4px 0 0;width:100%;transition:height 0.5s ease;min-height:4px}
+.bar-label{font-size:9px;color:var(--t3);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.bar-val{font-size:9px;color:var(--t2);font-family:'DM Mono',monospace}
+.progress-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.progress-bar{flex:1;height:6px;background:var(--s3);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.6s ease}
+.progress-label{font-size:12px;color:var(--t2);min-width:120px}
+.progress-val{font-size:12px;font-weight:700;color:var(--t1);min-width:50px;text-align:right;font-family:'DM Mono',monospace}
+
+/* ALERTS / BANNERS */
+.banner{border-radius:var(--r);padding:10px 14px;font-size:12px;margin-bottom:14px;display:flex;align-items:center;gap:8px;font-weight:500}
+.banner-gold{background:var(--goldbg);border:1px solid var(--goldbdr);color:var(--gold)}
+.banner-em{background:var(--emrbg);border:1px solid var(--emrddr);color:var(--emerald)}
+.banner-sap{background:var(--sapbg);border:1px solid var(--sapddr);color:var(--sapphire)}
+.banner-ruby{background:var(--rubybg);border:1px solid var(--rubyddr);color:var(--ruby)}
+
+/* LOGIN */
+.login-page{min-height:100vh;display:flex;background:var(--bg);overflow:hidden}
+.login-left{flex:1;display:flex;align-items:center;justify-content:center;padding:40px}
+.login-right{width:420px;background:var(--s1);border-left:1px solid var(--br);display:flex;align-items:center;justify-content:center;padding:40px;flex-shrink:0}
+.login-hero{max-width:480px}
+.login-hero-title{font-family:'Playfair Display',serif;font-size:48px;font-weight:900;color:var(--t1);line-height:1.1;margin-bottom:16px}
+.login-hero-title span{color:var(--gold)}
+.login-hero-sub{font-size:15px;color:var(--t2);line-height:1.7;margin-bottom:32px}
+.login-features{display:flex;flex-direction:column;gap:12px}
+.login-feature{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--t2)}
+.login-feature-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.login-card{width:100%;max-width:360px}
+.login-card-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--t1);margin-bottom:4px}
+.login-card-sub{font-size:12px;color:var(--t2);margin-bottom:24px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.role-opt{padding:10px 8px;border-radius:var(--r2);border:1.5px solid var(--br);cursor:pointer;text-align:center;transition:all var(--transition)}
+.role-opt:hover{border-color:var(--br2);background:var(--s2)}
+.role-opt-icon{font-size:20px;margin-bottom:4px;display:block}
+.role-opt-name{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--t3)}
+.role-opt.s-admin{border-color:var(--goldbdr);background:var(--goldbg)}.role-opt.s-admin .role-opt-name{color:var(--gold)}
+.role-opt.s-waiter{border-color:var(--sapddr);background:var(--sapbg)}.role-opt.s-waiter .role-opt-name{color:var(--sapphire)}
+.role-opt.s-chef{border-color:var(--emrddr);background:var(--emrbg)}.role-opt.s-chef .role-opt-name{color:var(--emerald)}
+.role-opt.s-cashier{border-color:var(--vltddr);background:var(--vltbg)}.role-opt.s-cashier .role-opt-name{color:var(--violet)}
+.login-err{background:var(--rubybg);border:1px solid var(--rubyddr);color:var(--ruby);padding:8px 12px;border-radius:var(--r);font-size:12px;margin-bottom:12px}
+.login-demo{margin-top:12px;text-align:center;font-size:11px;color:var(--t3);background:var(--s2);border-radius:var(--r);padding:8px}
+.login-demo span{color:var(--t2);font-family:'DM Mono',monospace}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:40px 20px;color:var(--t3)}
+.empty-icon{font-size:36px;margin-bottom:10px;display:block;opacity:0.4}
+.empty-text{font-size:13px;line-height:1.6}
+
+/* MISC */
+.divider{height:1px;background:var(--br);margin:12px 0}
+.dash-divider{border:none;border-top:1px dashed var(--br2);margin:12px 0}
+.mono{font-family:'DM Mono',monospace}
+.playfair{font-family:'Playfair Display',serif}
+
+@media print{
+  body,html{background:#fff!important;color:#000!important}
+  .receipt-paper{box-shadow:none;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useRef,useMemo}=React;
+
+/* ═══════════════════════════════════════════════════
+   SEED DATA
+═══════════════════════════════════════════════════ */
+const SEED={
+  users:[
+    {id:1,name:'Admin',username:'admin',password:'admin123',role:'admin',active:true,avatar:'A'},
+    {id:2,name:'John Smith',username:'waiter1',password:'w123',role:'waiter',active:true,status:'free',avatar:'JS'},
+    {id:3,name:'Maria Garcia',username:'waiter2',password:'w456',role:'waiter',active:true,status:'free',avatar:'MG'},
+    {id:4,name:'Chef Marco',username:'chef1',password:'c123',role:'chef',active:true,status:'free',avatar:'CM'},
+    {id:5,name:'Chef Lisa',username:'chef2',password:'c456',role:'chef',active:true,status:'free',avatar:'CL'},
+    {id:6,name:'Sam Cashier',username:'cash1',password:'ca123',role:'cashier',active:true,avatar:'SC'},
+  ],
+  menu:[
+    {id:1,name:'Margherita Pizza',cat:'Pizza',price:320,desc:'Classic tomato & mozzarella',veg:true},
+    {id:2,name:'Chicken Burger',cat:'Burgers',price:280,desc:'Crispy chicken patty',veg:false},
+    {id:3,name:'Caesar Salad',cat:'Salads',price:180,desc:'Romaine, croutons, parmesan',veg:true},
+    {id:4,name:'Pasta Carbonara',cat:'Pasta',price:350,desc:'Creamy egg & pancetta',veg:false},
+    {id:5,name:'Grilled Salmon',cat:'Mains',price:520,desc:'With lemon butter sauce',veg:false},
+    {id:6,name:'Veg Biryani',cat:'Rice',price:240,desc:'Fragrant basmati rice',veg:true},
+    {id:7,name:'Garlic Bread',cat:'Starters',price:120,desc:'Herb butter toasted',veg:true},
+    {id:8,name:'Masala Chai',cat:'Beverages',price:60,desc:'Spiced Indian tea',veg:true},
+    {id:9,name:'Cold Coffee',cat:'Beverages',price:120,desc:'Blended with ice cream',veg:true},
+    {id:10,name:'Choco Lava Cake',cat:'Desserts',price:220,desc:'Warm chocolate fondant',veg:true},
+    {id:11,name:'Paneer Tikka',cat:'Starters',price:280,desc:'Spiced grilled paneer',veg:true},
+    {id:12,name:'Dal Makhani',cat:'Mains',price:200,desc:'Slow cooked black lentils',veg:true},
+    {id:13,name:'Chicken Tikka Masala',cat:'Mains',price:380,desc:'Rich tomato gravy',veg:false},
+    {id:14,name:'Mango Lassi',cat:'Beverages',price:90,desc:'Fresh mango yogurt',veg:true},
+    {id:15,name:'Brownie Sundae',cat:'Desserts',price:190,desc:'With vanilla ice cream',veg:true},
+  ],
+  orders:[],
+  nid:1,
+  notifications:[],
+  reservations:[],
+};
+
+function loadData(){
+  try{
+    const s=localStorage.getItem('hms_v4_full');
+    return s?JSON.parse(s):JSON.parse(JSON.stringify(SEED));
+  }catch{return JSON.parse(JSON.stringify(SEED));}
+}
+function saveData(d){try{localStorage.setItem('hms_v4_full',JSON.stringify(d));}catch{}}
+
+/* ═══════════════════════════════════════════════════
+   STORE HOOK
+═══════════════════════════════════════════════════ */
+function useStore(){
+  const [d,setD]=useState(loadData);
+  const up=useCallback(fn=>{
+    setD(prev=>{
+      const next=typeof fn==='function'?fn(prev):fn;
+      saveData(next);
+      return next;
+    });
+  },[]);
+  return [d,up];
+}
+
+/* ═══════════════════════════════════════════════════
+   TOAST HOOK
+═══════════════════════════════════════════════════ */
+function useToast(){
+  const [toasts,setToasts]=useState([]);
+  const add=useCallback((msg,type='info',icon='ℹ')=>{
+    const id=Date.now();
+    setToasts(t=>[...t,{id,msg,type,icon}]);
+    setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3500);
+  },[]);
+  const remove=id=>setToasts(t=>t.filter(x=>x.id!==id));
+  return {toasts,add,remove};
+}
+
+/* ═══════════════════════════════════════════════════
+   BILL CALCULATIONS
+═══════════════════════════════════════════════════ */
+const GST=0.05;
+const SVC=0.10;
+function calcBill(order,discPct=0,payMethod='cash'){
+  const subtotal=order.items.reduce((s,i)=>s+i.price*i.qty,0);
+  const discAmt=Math.round(subtotal*(discPct/100));
+  const afterDisc=subtotal-discAmt;
+  const svcAmt=Math.round(afterDisc*SVC);
+  const taxBase=afterDisc+svcAmt;
+  const cgst=Math.round(taxBase*(GST/2));
+  const sgst=Math.round(taxBase*(GST/2));
+  const grandTotal=taxBase+cgst+sgst;
+  return{subtotal,discPct,discAmt,afterDisc,svcAmt,cgst,sgst,grandTotal,payMethod};
+}
+
+/* ═══════════════════════════════════════════════════
+   SHARED COMPONENTS
+═══════════════════════════════════════════════════ */
+function StatusBadge({status}){
+  const map={
+    pending:{cls:'status-pending',label:'Pending',dot:''},
+    preparing:{cls:'status-preparing',label:'Preparing',dot:'d-gold'},
+    ready:{cls:'status-ready',label:'Ready',dot:'d-sap'},
+    billed:{cls:'status-billed',label:'Billed',dot:'d-vlt'},
+    paid:{cls:'status-paid',label:'Paid',dot:'d-em'},
+    cancelled:{cls:'status-cancelled',label:'Cancelled',dot:'d-ruby'},
+    free:{cls:'b-em',label:'Free',dot:'d-em'},
+    busy:{cls:'b-gold',label:'Busy',dot:'d-gold'},
+    preparing_chef:{cls:'b-gold',label:'Preparing',dot:'d-gold'},
+  };
+  const {cls,label,dot}=map[status]||{cls:'b-gray',label:status,dot:''};
+  return(
+    <span className={`badge ${cls}`}>
+      {dot&&<span className={`dot ${dot}`}></span>}
+      {label}
+    </span>
+  );
+}
+
+function Toast({toasts,remove}){
+  const icons={success:'✓',info:'ℹ',warn:'⚠',error:'✕'};
+  return(
+    <div className="toast-container">
+      {toasts.map(t=>(
+        <div key={t.id} className={`toast ${t.type}`}>
+          <span className="toast-icon">{t.icon||icons[t.type]}</span>
+          <span className="toast-msg">{t.msg}</span>
+          <span className="toast-close" onClick={()=>remove(t.id)}>✕</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function Clock(){
+  const [time,setTime]=useState(new Date());
+  useEffect(()=>{const i=setInterval(()=>setTime(new Date()),1000);return()=>clearInterval(i);},[]);
+  return(
+    <div className="tb-clock">
+      {time.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})}
+    </div>
+  );
+}
+
+function Avatar({initials,color='gold',size=36}){
+  const colors={gold:'var(--gold)',em:'var(--emerald)',sap:'var(--sapphire)',vlt:'var(--violet)',ruby:'var(--ruby)',cyan:'var(--cyan)'};
+  return(
+    <div style={{width:size,height:size,borderRadius:'50%',background:colors[color]||colors.gold,display:'flex',alignItems:'center',justifyContent:'center',fontSize:size*0.35,fontWeight:700,color:'#080b12',fontFamily:'DM Mono,monospace',flexShrink:0}}>
+      {initials}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   RECEIPT COMPONENT
+═══════════════════════════════════════════════════ */
+function ReceiptModal({order,bill,waiterName,onClose}){
+  const billNo=`BILL-${String(order.id).padStart(4,'0')}`;
+  const now=new Date(order.createdAt||Date.now());
+  const bars=[3,1,4,2,3,1,2,4,1,3,2,1,4,3,2,1,3,4,2,3,1,4,2,3,1,2,3,4,1,2,3,1];
+  const payColors={cash:{bg:'#fef9c3',color:'#713f12',label:'💵 CASH'},card:{bg:'#dbeafe',color:'#1e40af',label:'💳 CARD'},upi:{bg:'#ede9fe',color:'#5b21b6',label:'📱 UPI'}};
+  const pc=payColors[bill.payMethod]||payColors.cash;
+  const printBill=()=>{
+    const content=document.getElementById('rcp-content').innerHTML;
+    const w=window.open('','_blank','width=440,height=820');
+    w.document.write(`<html><head><title>Bill ${billNo}</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:"DM Mono",monospace;background:#fff;color:#111;padding:20px}</style>
+    </head><body>${content}</body></html>`);
+    w.document.close();
+    setTimeout(()=>{w.print();},600);
+  };
+  return(
+    <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div style={{width:'100%',maxWidth:420,margin:'auto'}}>
+        <div style={{display:'flex',gap:8,marginBottom:10,justifyContent:'flex-end'}}>
+          <button className="btn btn-ghost" onClick={onClose}>✕ Close</button>
+          <button className="btn btn-sap" onClick={printBill}>🖨 Print</button>
+        </div>
+        <div className="receipt-paper" id="rcp-content">
+          <div className="rcp-header">
+            <div className="rcp-name">RESTRO MANAGER</div>
+            <div className="rcp-tagline">Fine Dining & Hospitality</div>
+            <div className="rcp-addr">
+              123 Food Street, Nungambakkam<br/>
+              Chennai, Tamil Nadu — 600034<br/>
+              GSTIN: 33ABCDE1234F1Z5 | +91-99999-00000<br/>
+              www.restromanager.in
+            </div>
+          </div>
+          <hr className="rcp-sep"/>
+          <div className="rcp-meta"><span>Bill No: <strong>{billNo}</strong></span><span>{now.toLocaleDateString('en-IN')}</span></div>
+          <div className="rcp-meta"><span>Time: {now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}</span><span>Table: <strong>{order.tableNo}</strong></span></div>
+          <div className="rcp-meta"><span>Waiter: {waiterName}</span><span>Order: #ORD-{String(order.id).padStart(3,'0')}</span></div>
+          <hr className="rcp-sep"/>
+          <div className="rcp-section">— ORDER DETAILS —</div>
+          <div style={{display:'flex',fontSize:9,color:'#aaa',borderBottom:'1px solid #ddd',paddingBottom:4,marginBottom:2}}>
+            <span style={{flex:1}}>ITEM</span><span style={{width:25,textAlign:'center'}}>QTY</span><span style={{width:52,textAlign:'right'}}>RATE</span><span style={{width:55,textAlign:'right'}}>AMT</span>
+          </div>
+          {order.items.map((item,i)=>(
+            <div className="rcp-item" key={i}>
+              <span className="rcp-item-name">{item.name}</span>
+              <span className="rcp-item-qty">{item.qty}</span>
+              <span className="rcp-item-rate">₹{item.price}</span>
+              <span className="rcp-item-amt">₹{item.price*item.qty}</span>
+            </div>
+          ))}
+          <hr className="rcp-sep"/>
+          <div className="rcp-row"><span>Sub Total</span><span>₹{bill.subtotal}</span></div>
+          {bill.discAmt>0&&<div className="rcp-row" style={{color:'#16a34a'}}><span>Discount ({bill.discPct}%)</span><span>−₹{bill.discAmt}</span></div>}
+          <div className="rcp-row"><span>Service Charge (10%)</span><span>₹{bill.svcAmt}</span></div>
+          <div className="rcp-row"><span>CGST @ 2.5%</span><span>₹{bill.cgst}</span></div>
+          <div className="rcp-row"><span>SGST @ 2.5%</span><span>₹{bill.sgst}</span></div>
+          <div className="rcp-total"><span>GRAND TOTAL</span><span>₹{bill.grandTotal}</span></div>
+          <div className="rcp-pay">
+            <span className="rcp-pay-badge" style={{background:pc.bg,color:pc.color}}>{pc.label}</span>
+          </div>
+          <div style={{display:'flex',justifyContent:'center',gap:6,margin:'6px 0'}}>
+            {['VISA','MASTER','UPI','RUPAY','AMEX'].map(p=>(
+              <span key={p} style={{background:'#f0f0f0',borderRadius:3,padding:'2px 6px',fontSize:8,fontWeight:700,color:'#555'}}>{p}</span>
+            ))}
+          </div>
+          <hr className="rcp-sep"/>
+          <div className="rcp-barcode">
+            {bars.map((w,i)=><div key={i} className="bc-bar" style={{width:w*1.8+'px',height:(i%3===0?32:i%2===0?24:20)+'px'}}></div>)}
+          </div>
+          <div className="rcp-code">*{billNo}*</div>
+          <div className="rcp-footer">
+            <div>★ Thank you for dining with us! ★</div>
+            <div>We hope to see you again soon.</div>
+            <div>Feedback: feedback@restromanager.in</div>
+            <div style={{marginTop:6,color:'#555',fontWeight:700}}>RestroManager © {now.getFullYear()}</div>
+            <div style={{fontSize:8,marginTop:4,color:'#bbb'}}>This is a computer generated bill</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   LOGIN PAGE
+═══════════════════════════════════════════════════ */
+function LoginPage({onLogin}){
+  const [role,setRole]=useState('admin');
+  const [username,setUsername]=useState('admin');
+  const [password,setPassword]=useState('admin123');
+  const [err,setErr]=useState('');
+  const [d]=useStore();
+  const demos={admin:{u:'admin',p:'admin123'},waiter:{u:'waiter1',p:'w123'},chef:{u:'chef1',p:'c123'},cashier:{u:'cash1',p:'ca123'}};
+  const roleInfo={
+    admin:{icon:'👑',sc:'s-admin',color:'gold',features:['Manage all staff accounts','Full menu control','View all orders & analytics','System overview']},
+    waiter:{icon:'🍽️',sc:'s-waiter',color:'sapphire',features:['Take customer orders','Track order status','Receive & show bills','Manage table service']},
+    chef:{icon:'👨‍🍳',sc:'s-chef',color:'emerald',features:['View incoming orders','Update preparation status','Kitchen queue management','Mark orders ready']},
+    cashier:{icon:'💰',sc:'s-cashier',color:'violet',features:['Generate itemized bills','Apply discounts','Multiple payment methods','Track daily revenue']},
+  };
+  const pickRole=r=>{setRole(r);setUsername(demos[r].u);setPassword(demos[r].p);setErr('');};
+  const go=()=>{
+    const user=d.users.find(u=>u.username===username&&u.password===password&&u.role===role&&u.active);
+    if(user)onLogin(user);
+    else setErr('Invalid credentials. Please check your username and password.');
+  };
+  const info=roleInfo[role];
+  return(
+    <div className="login-page">
+      <div className="login-left">
+        <div className="login-hero">
+          <div className="login-hero-title">
+            Welcome to<br/><span>RestroManager</span>
+          </div>
+          <div className="login-hero-sub">
+            A complete hotel & restaurant management system. Streamline orders, coordinate your kitchen, generate bills, and track revenue — all in one place.
+          </div>
+          <div className="login-features">
+            {info.features.map((f,i)=>(
+              <div key={i} className="login-feature">
+                <div className="login-feature-icon" style={{background:`var(--${info.color==='gold'?'goldbg':info.color==='sapphire'?'sapbg':info.color==='emerald'?'emrbg':'vltbg'})`}}>
+                  {['📋','🔄','💡','📊'][i]}
+                </div>
+                <span>{f}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="login-right">
+        <div className="login-card">
+          <div className="login-card-title">Sign In</div>
+          <div className="login-card-sub">Select your role to continue</div>
+          <div className="role-grid">
+            {['admin','waiter','chef','cashier'].map(r=>(
+              <div key={r} className={`role-opt ${role===r?`s-${r}`:''}`} onClick={()=>pickRole(r)}>
+                <span className="role-opt-icon">{roleInfo[r].icon}</span>
+                <div className="role-opt-name">{r}</div>
+              </div>
+            ))}
+          </div>
+          <div className="fg">
+            <label className="fl">Username</label>
+            <input className="inp" value={username} onChange={e=>setUsername(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()} placeholder="Enter username"/>
+          </div>
+          <div className="fg">
+            <label className="fl">Password</label>
+            <input className="inp" type="password" value={password} onChange={e=>setPassword(e.target.value)} onKeyDown={e=>e.key==='Enter'&&go()} placeholder="Enter password"/>
+          </div>
+          {err&&<div className="login-err">{err}</div>}
+          <button className="btn btn-gold btn-lg" style={{width:'100%'}} onClick={go}>
+            Sign In →
+          </button>
+          <div className="login-demo">
+            Demo: <span>{demos[role].u}</span> / <span>{demos[role].p}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════════ */
+function Sidebar({user,page,setPage,onLogout,d,collapsed,setCollapsed}){
+  const curUser=d.users.find(u=>u.id===user.id)||user;
+  const roleColors={admin:'gold',waiter:'sapphire',chef:'emerald',cashier:'violet'};
+  const roleColor=roleColors[user.role]||'gold';
+  const navs={
+    admin:[
+      {section:'Overview'},
+      {id:'dashboard',icon:'📊',label:'Dashboard'},
+      {id:'analytics',icon:'📈',label:'Analytics'},
+      {section:'Management'},
+      {id:'staff',icon:'👥',label:'Staff'},
+      {id:'menu',icon:'🍴',label:'Menu'},
+      {id:'tables',icon:'🪑',label:'Tables'},
+      {section:'Operations'},
+      {id:'orders',icon:'📋',label:'All Orders'},
+      {id:'reservations',icon:'📅',label:'Reservations'},
+    ],
+    waiter:[
+      {section:'Service'},
+      {id:'dashboard',icon:'🏠',label:'Dashboard'},
+      {id:'take-order',icon:'➕',label:'New Order'},
+      {section:'Tracking'},
+      {id:'my-orders',icon:'📋',label:'My Orders'},
+      {id:'my-bills',icon:'🧾',label:'Bills'},
+    ],
+    chef:[
+      {section:'Kitchen'},
+      {id:'dashboard',icon:'🍳',label:'Kitchen Queue'},
+      {id:'history',icon:'✅',label:'Order History'},
+    ],
+    cashier:[
+      {section:'Billing'},
+      {id:'dashboard',icon:'💳',label:'Dashboard'},
+      {id:'billing',icon:'🧾',label:'Generate Bills'},
+      {id:'payments',icon:'💰',label:'Payments'},
+    ],
+  };
+  const pendingOrders=d.orders.filter(o=>o.status==='pending').length;
+  const readyOrders=d.orders.filter(o=>o.status==='ready').length;
+  const billedOrders=d.orders.filter(o=>o.waiterId===user.id&&o.status==='billed').length;
+  const notifCounts={
+    chef:{dashboard:pendingOrders},
+    cashier:{billing:readyOrders},
+    waiter:{'my-bills':billedOrders},
+  };
+  const getNotif=(id)=>(notifCounts[user.role]||{})[id]||0;
+  return(
+    <div className={`sidebar ${collapsed?'collapsed':''}`}>
+      <div className="sb-brand" style={{cursor:'pointer'}} onClick={()=>setCollapsed(!collapsed)}>
+        <div className="sb-logo-icon">R</div>
+        {!collapsed&&(
+          <div className="sb-logo-text">
+            <div className="sb-logo-name">RestroManager</div>
+            <div className="sb-logo-sub">Hotel Management</div>
+          </div>
+        )}
+      </div>
+      {!collapsed&&(
+        <div className={`sb-role`} style={{background:`var(--${roleColor==='gold'?'goldbg':roleColor==='sapphire'?'sapbg':roleColor==='emerald'?'emrbg':'vltbg'})`,border:`1px solid var(--${roleColor==='gold'?'goldbdr':roleColor==='sapphire'?'sapddr':roleColor==='emerald'?'emrddr':'vltddr'})`}}>
+          <div className={`sb-role-dot`} style={{background:`var(--${roleColor==='gold'?'gold':roleColor==='sapphire'?'sapphire':roleColor==='emerald'?'emerald':'violet'})`}}></div>
+          <div className="sb-role-info">
+            <div className="sb-role-name" style={{color:`var(--${roleColor==='gold'?'gold':roleColor==='sapphire'?'sapphire':roleColor==='emerald'?'emerald':'violet'})`}}>{curUser.name}</div>
+            <div className="sb-role-tag">{user.role}</div>
+          </div>
+        </div>
+      )}
+      <div className="sb-nav">
+        {(navs[user.role]||[]).map((n,i)=>{
+          if(n.section)return !collapsed?<div key={i} className="sb-section">{n.section}</div>:null;
+          const notif=getNotif(n.id);
+          return(
+            <div key={n.id} className={`ni ${page===n.id?'active':''}`}
+              style={page===n.id?{background:`var(--${roleColor==='gold'?'goldbg':roleColor==='sapphire'?'sapbg':roleColor==='emerald'?'emrbg':'vltbg'})`,color:`var(--${roleColor==='gold'?'gold':roleColor==='sapphire'?'sapphire':roleColor==='emerald'?'emerald':'violet'})`}:{}}
+              onClick={()=>setPage(n.id)}
+              title={collapsed?n.label:''}
+            >
+              <span className="ni-icon">{n.icon}</span>
+              {!collapsed&&<span>{n.label}</span>}
+              {!collapsed&&notif>0&&(
+                <span className="ni-badge" style={{background:`var(--${roleColor==='gold'?'gold':roleColor==='sapphire'?'sapphire':roleColor==='emerald'?'emerald':'violet'})`,color:'#080b12'}}>{notif}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="sb-footer">
+        {!collapsed&&user.role!=='admin'&&(
+          <div className={`sb-status-pill`} style={{background:`var(--${curUser.status==='free'?'emrbg':'goldbg'})`,border:`1px solid var(--${curUser.status==='free'?'emrddr':'goldbdr'})`}}>
+            <span className={`dot ${curUser.status==='free'?'d-em':'d-gold'}`}></span>
+            <span style={{color:`var(--${curUser.status==='free'?'emerald':'gold'})`,fontWeight:600,fontSize:12}}>{curUser.status==='free'?'Available':'Busy'}</span>
+          </div>
+        )}
+        <button className="lo-btn" onClick={onLogout}>{collapsed?'↩':'↩ Sign Out'}</button>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════════════ */
+function Topbar({title,user,d,onNotifClick,notifOpen}){
+  const pendingCount=d.orders.filter(o=>{
+    if(user.role==='chef')return o.status==='pending';
+    if(user.role==='waiter')return o.waiterId===user.id&&o.status==='billed';
+    if(user.role==='cashier')return o.status==='ready';
+    return ['pending','preparing'].includes(o.status);
+  }).length;
+  return(
+    <div className="topbar">
+      <div className="tb-title">{title}</div>
+      <div className="tb-right">
+        <Clock/>
+        <div style={{position:'relative'}}>
+          <div className="tb-btn" onClick={onNotifClick}>
+            🔔
+            {pendingCount>0&&<span className="tb-notif-dot"></span>}
+          </div>
+          {notifOpen&&(
+            <div className="notif-panel">
+              <div className="notif-header">
+                <span style={{fontSize:13,fontWeight:700,color:'var(--t1)'}}>Notifications</span>
+                <span style={{fontSize:11,color:'var(--t3)'}}>{pendingCount} new</span>
+              </div>
+              {pendingCount===0&&<div style={{padding:'16px',fontSize:12,color:'var(--t3)',textAlign:'center'}}>All caught up!</div>}
+              {user.role==='chef'&&d.orders.filter(o=>o.status==='pending').map(o=>(
+                <div key={o.id} className="notif-item">
+                  <div className="notif-dot-badge" style={{background:'var(--ruby)'}}></div>
+                  <div><div style={{color:'var(--t1)',fontWeight:600}}>New Order #{String(o.id).padStart(3,'0')}</div><div style={{color:'var(--t3)',marginTop:2}}>Table {o.tableNo} · {o.items.length} items</div></div>
+                </div>
+              ))}
+              {user.role==='waiter'&&d.orders.filter(o=>o.waiterId===user.id&&o.status==='billed').map(o=>(
+                <div key={o.id} className="notif-item">
+                  <div className="notif-dot-badge" style={{background:'var(--violet)'}}></div>
+                  <div><div style={{color:'var(--t1)',fontWeight:600}}>Bill Ready — Table {o.tableNo}</div><div style={{color:'var(--t3)',marginTop:2}}>₹{o.bill?.grandTotal||o.total} — collect from customer</div></div>
+                </div>
+              ))}
+              {user.role==='cashier'&&d.orders.filter(o=>o.status==='ready').map(o=>(
+                <div key={o.id} className="notif-item">
+                  <div className="notif-dot-badge" style={{background:'var(--sapphire)'}}></div>
+                  <div><div style={{color:'var(--t1)',fontWeight:600}}>Order Ready — Table {o.tableNo}</div><div style={{color:'var(--t3)',marginTop:2}}>₹{o.total} — generate bill</div></div>
+                </div>
+              ))}
+              {user.role==='admin'&&d.orders.filter(o=>['pending','preparing'].includes(o.status)).slice(0,5).map(o=>(
+                <div key={o.id} className="notif-item">
+                  <div className="notif-dot-badge" style={{background:o.status==='pending'?'var(--ruby)':'var(--gold)'}}></div>
+                  <div><div style={{color:'var(--t1)',fontWeight:600}}>Order #{String(o.id).padStart(3,'0')} — {o.status}</div><div style={{color:'var(--t3)',marginTop:2}}>Table {o.tableNo} · ₹{o.total}</div></div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <div style={{width:34,height:34,borderRadius:'50%',background:'var(--goldbg)',border:'1px solid var(--goldbdr)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:12,fontWeight:700,color:'var(--gold)',cursor:'default',fontFamily:'DM Mono,monospace'}}>
+          {user.avatar||user.name[0]}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   ADMIN PAGES
+═══════════════════════════════════════════════════ */
+function AdminDashboard({d,toast}){
+  const orders=d.orders;
+  const chefs=d.users.filter(u=>u.role==='chef');
+  const waiters=d.users.filter(u=>u.role==='waiter');
+  const revenue=orders.filter(o=>o.status==='paid').reduce((s,o)=>s+(o.bill?.grandTotal||0),0);
+  const todayOrders=orders.filter(o=>{
+    const t=new Date(o.createdAt);
+    const n=new Date();
+    return t.toDateString()===n.toDateString();
+  });
+  const statusCounts={pending:0,preparing:0,ready:0,billed:0,paid:0};
+  orders.forEach(o=>{if(statusCounts[o.status]!==undefined)statusCounts[o.status]++;});
+  return(
+    <div className="content">
+      <div className="pgrid pgrid-4">
+        <div className="sc" style={{background:'var(--s2)'}}>
+          <div className="sc-icon" style={{background:'var(--goldbg)'}}>📋</div>
+          <div className="sc-label">Total Orders</div>
+          <div className="sc-val">{orders.length}</div>
+          <div className="sc-sub">{todayOrders.length} today</div>
+        </div>
+        <div className="sc" style={{background:'var(--s2)'}}>
+          <div className="sc-icon" style={{background:'var(--emrbg)'}}>👨‍🍳</div>
+          <div className="sc-label">Free Chefs</div>
+          <div className="sc-val" style={{color:'var(--emerald)'}}>{chefs.filter(c=>c.status==='free').length}</div>
+          <div className="sc-sub">{chefs.length} total chefs</div>
+        </div>
+        <div className="sc" style={{background:'var(--s2)'}}>
+          <div className="sc-icon" style={{background:'var(--sapbg)'}}>🍽️</div>
+          <div className="sc-label">Active Tables</div>
+          <div className="sc-val" style={{color:'var(--sapphire)'}}>{orders.filter(o=>!['paid','cancelled'].includes(o.status)).length}</div>
+          <div className="sc-sub">open orders</div>
+        </div>
+        <div className="sc" style={{background:'var(--s2)'}}>
+          <div className="sc-icon" style={{background:'var(--cyanbg)'}}>💰</div>
+          <div className="sc-label">Total Revenue</div>
+          <div className="sc-val" style={{color:'var(--cyan)',fontSize:22}}>₹{revenue.toLocaleString()}</div>
+          <div className="sc-sub">{orders.filter(o=>o.status==='paid').length} paid orders</div>
+        </div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:14}}>
+        <div className="card">
+          <div className="card-title">
+            <div className="card-title-left"><span>Order Pipeline</span></div>
+          </div>
+          {[['pending','Pending','var(--t2)'],['preparing','Preparing','var(--gold)'],['ready','Ready','var(--sapphire)'],['billed','Billed','var(--violet)'],['paid','Paid','var(--emerald)']].map(([k,l,c])=>(
+            <div className="progress-row" key={k}>
+              <div className="progress-label" style={{fontSize:12,color:'var(--t2)'}}><StatusBadge status={k}/></div>
+              <div className="progress-bar"><div className="progress-fill" style={{width:`${orders.length?Math.round((statusCounts[k]/orders.length)*100):0}%`,background:c}}></div></div>
+              <div className="progress-val">{statusCounts[k]}</div>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <div className="card-title">Chef Status</div>
+          {chefs.map(c=>(
+            <div key={c.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 0',borderBottom:'1px solid var(--br)'}}>
+              <div style={{display:'flex',alignItems:'center',gap:8}}>
+                <Avatar initials={c.avatar||c.name[0]} color={c.status==='free'?'em':'gold'} size={32}/>
+                <div><div style={{fontSize:12,fontWeight:600,color:'var(--t1)'}}>{c.name}</div><div style={{fontSize:10,color:'var(--t3)',fontFamily:'DM Mono,monospace'}}>{c.username}</div></div>
+              </div>
+              <StatusBadge status={c.status==='free'?'free':c.status==='preparing'?'preparing_chef':'busy'}/>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <div className="card-title">Waiter Status</div>
+          {waiters.map(w=>(
+            <div key={w.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'9px 0',borderBottom:'1px solid var(--br)'}}>
+              <div style={{display:'flex',alignItems:'center',gap:8}}>
+                <Avatar initials={w.avatar||w.name[0]} color='sap' size={32}/>
+                <div><div style={{fontSize:12,fontWeight:600,color:'var(--t1)'}}>{w.name}</div><div style={{fontSize:10,color:'var(--t3)'}}>{d.orders.filter(o=>o.waiterId===w.id&&!['paid','cancelled'].includes(o.status)).length} active orders</div></div>
+              </div>
+              <StatusBadge status={w.status==='free'?'free':'busy'}/>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-title">Recent Orders <span className="card-sub">{orders.length} total</span></div>
+        <div className="tbl-wrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Table</th><th>Waiter</th><th>Items</th><th>Subtotal</th><th>Grand Total</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody>
+              {orders.length===0?<tr><td colSpan={8}><div className="empty-state"><span className="empty-icon">📋</span><div className="empty-text">No orders yet. Orders will appear here once placed.</div></div></td></tr>:
+              orders.slice().reverse().slice(0,12).map(o=>{
+                const w=d.users.find(u=>u.id===o.waiterId);
+                return(
+                  <tr key={o.id}>
+                    <td><span className="mono" style={{color:'var(--gold)',fontWeight:700}}>#ORD-{String(o.id).padStart(3,'0')}</span></td>
+                    <td>Table {o.tableNo}</td>
+                    <td>{w?.name||'—'}</td>
+                    <td><span className="badge b-gray">{o.items.length} items</span></td>
+                    <td>₹{o.total}</td>
+                    <td style={{fontWeight:700,color:'var(--cyan)'}}>{o.bill?`₹${o.bill.grandTotal}`:'—'}</td>
+                    <td><StatusBadge status={o.status}/></td>
+                    <td style={{fontSize:11,color:'var(--t3)',fontFamily:'DM Mono,monospace'}}>{new Date(o.createdAt).toLocaleTimeString()}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Analytics({d}){
+  const orders=d.orders;
+  const paid=orders.filter(o=>o.status==='paid');
+  const revenue=paid.reduce((s,o)=>s+(o.bill?.grandTotal||0),0);
+  const avgOrder=paid.length?Math.round(revenue/paid.length):0;
+  const itemCounts={};
+  paid.forEach(o=>o.items.forEach(i=>{itemCounts[i.name]=(itemCounts[i.name]||0)+i.qty;}));
+  const top5=Object.entries(itemCounts).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxQty=top5[0]?.[1]||1;
+  const catRevenue={};
+  paid.forEach(o=>o.items.forEach(i=>{
+    const m=d.menu.find(x=>x.id===i.menuItemId);
+    if(m)catRevenue[m.cat]=(catRevenue[m.cat]||0)+(i.price*i.qty);
+  }));
+  const catEntries=Object.entries(catRevenue).sort((a,b)=>b[1]-a[1]);
+  const maxCatRev=catEntries[0]?.[1]||1;
+  const payMethods={cash:0,card:0,upi:0};
+  paid.forEach(o=>{if(o.bill?.payMethod&&payMethods[o.bill.payMethod]!==undefined)payMethods[o.bill.payMethod]++;});
+  return(
+    <div className="content">
+      <div className="pgrid pgrid-4">
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Total Revenue</div><div className="sc-val" style={{color:'var(--gold)',fontSize:22}}>₹{revenue.toLocaleString()}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Avg Order Value</div><div className="sc-val" style={{color:'var(--cyan)',fontSize:22}}>₹{avgOrder.toLocaleString()}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Paid Orders</div><div className="sc-val">{paid.length}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Menu Items</div><div className="sc-val">{d.menu.length}</div></div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+        <div className="card">
+          <div className="card-title">Top Selling Items</div>
+          {top5.length===0?<div className="empty-state"><span className="empty-icon">📊</span><div className="empty-text">No sales data yet</div></div>:
+          top5.map(([name,qty])=>(
+            <div className="progress-row" key={name}>
+              <div className="progress-label">{name}</div>
+              <div className="progress-bar"><div className="progress-fill" style={{width:`${(qty/maxQty)*100}%`,background:'var(--gold)'}}></div></div>
+              <div className="progress-val">{qty}</div>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <div className="card-title">Revenue by Category</div>
+          {catEntries.length===0?<div className="empty-state"><span className="empty-icon">💰</span><div className="empty-text">No revenue data yet</div></div>:
+          catEntries.map(([cat,val])=>(
+            <div className="progress-row" key={cat}>
+              <div className="progress-label">{cat}</div>
+              <div className="progress-bar"><div className="progress-fill" style={{width:`${(val/maxCatRev)*100}%`,background:'var(--cyan)'}}></div></div>
+              <div className="progress-val">₹{val.toLocaleString()}</div>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <div className="card-title">Payment Methods</div>
+          <div style={{display:'flex',gap:10}}>
+            {[['cash','💵 Cash','var(--gold)'],['card','💳 Card','var(--sapphire)'],['upi','📱 UPI','var(--violet)']].map(([m,l,c])=>(
+              <div key={m} style={{flex:1,background:'var(--s2)',border:'1px solid var(--br)',borderRadius:'var(--r2)',padding:'14px',textAlign:'center'}}>
+                <div style={{fontSize:20,marginBottom:6}}>{l.split(' ')[0]}</div>
+                <div style={{fontSize:22,fontWeight:700,color:c,fontFamily:'DM Mono,monospace'}}>{payMethods[m]}</div>
+                <div style={{fontSize:11,color:'var(--t3)',marginTop:4}}>{l.split(' ')[1]}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card">
+          <div className="card-title">Order Status Distribution</div>
+          {['pending','preparing','ready','billed','paid','cancelled'].map(s=>{
+            const cnt=orders.filter(o=>o.status===s).length;
+            return cnt>0?(
+              <div key={s} style={{display:'flex',justifyContent:'space-between',padding:'7px 0',borderBottom:'1px solid var(--br)',alignItems:'center'}}>
+                <StatusBadge status={s}/>
+                <span style={{fontWeight:700,color:'var(--t1)',fontFamily:'DM Mono,monospace'}}>{cnt}</span>
+              </div>
+            ):null;
+          })}
+          {orders.length===0&&<div className="empty-state"><span className="empty-icon">📊</span><div className="empty-text">No orders yet</div></div>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function StaffManager({d,up,toast}){
+  const [show,setShow]=useState(false);
+  const [tab,setTab]=useState('all');
+  const [f,setF]=useState({name:'',username:'',password:'',role:'waiter'});
+  const save=()=>{
+    if(!f.name||!f.username||!f.password){toast('Please fill all fields','warn','⚠');return;}
+    if(d.users.find(u=>u.username===f.username)){toast('Username already exists','error','✕');return;}
+    up(prev=>{
+      const newUser={id:Date.now(),active:true,...f,avatar:f.name.split(' ').map(n=>n[0]).join('').slice(0,2).toUpperCase(),status:(f.role==='chef'||f.role==='waiter')?'free':undefined};
+      return{...prev,users:[...prev.users,newUser]};
+    });
+    toast(`${f.name} added as ${f.role}`,'success','✓');
+    setShow(false);setF({name:'',username:'',password:'',role:'waiter'});
+  };
+  const del=id=>{up(prev=>({...prev,users:prev.users.filter(u=>u.id!==id)}));toast('Staff member removed','info');};
+  const tog=id=>up(prev=>({...prev,users:prev.users.map(u=>u.id===id?{...u,active:!u.active}:u)}));
+  const resetPwd=(id)=>{
+    const pwd='temp'+Math.floor(1000+Math.random()*9000);
+    up(prev=>({...prev,users:prev.users.map(u=>u.id===id?{...u,password:pwd}:u)}));
+    toast(`Password reset to: ${pwd}`,'info','🔑');
+  };
+  const staff=d.users.filter(u=>u.role!=='admin'&&(tab==='all'||u.role===tab));
+  const rclr={waiter:'b-sap',chef:'b-em',cashier:'b-vlt'};
+  return(
+    <div className="content">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
+        <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',fontFamily:'Playfair Display,serif'}}>Staff Management</div>
+        <button className="btn btn-gold" onClick={()=>setShow(true)}>+ Add Staff</button>
+      </div>
+      <div className="tabs">
+        {['all','waiter','chef','cashier'].map(t=><div key={t} className={`tab ${tab===t?'active':''}`} onClick={()=>setTab(t)} style={{textTransform:'capitalize'}}>{t==='all'?`All (${d.users.filter(u=>u.role!=='admin').length})`:t}</div>)}
+      </div>
+      <div className="card">
+        <div className="tbl-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Active</th><th>Actions</th></tr></thead>
+            <tbody>
+              {staff.length===0?<tr><td colSpan={6}><div className="empty-state"><span className="empty-icon">👥</span><div className="empty-text">No staff in this category</div></div></td></tr>:
+              staff.map(u=>(
+                <tr key={u.id}>
+                  <td>
+                    <div style={{display:'flex',alignItems:'center',gap:8}}>
+                      <Avatar initials={u.avatar||u.name[0]} color={u.role==='waiter'?'sap':u.role==='chef'?'em':'vlt'} size={28}/>
+                      <span style={{fontWeight:600,color:'var(--t1)'}}>{u.name}</span>
+                    </div>
+                  </td>
+                  <td><span className="mono" style={{fontSize:11}}>{u.username}</span></td>
+                  <td><span className={`badge ${rclr[u.role]||'b-gray'}`}>{u.role}</span></td>
+                  <td>{u.status?<StatusBadge status={u.status==='free'?'free':'busy'}/>:<span className="badge b-gray">—</span>}</td>
+                  <td><span className={`badge ${u.active?'b-em':'b-ruby'}`}>{u.active?'Active':'Off'}</span></td>
+                  <td>
+                    <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
+                      <button className={`btn btn-sm ${u.active?'btn-ruby':'btn-em'}`} onClick={()=>tog(u.id)}>{u.active?'Disable':'Enable'}</button>
+                      <button className="btn btn-sm btn-ghost" onClick={()=>resetPwd(u.id)}>Reset Pwd</button>
+                      <button className="btn btn-sm btn-ruby" onClick={()=>del(u.id)}>Delete</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {show&&(
+        <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&setShow(false)}>
+          <div className="modal">
+            <div className="modal-title">Add Staff Member<button className="modal-close" onClick={()=>setShow(false)}>✕</button></div>
+            <div className="form-row">
+              <div className="fg"><label className="fl">Full Name</label><input className="inp" value={f.name} onChange={e=>setF({...f,name:e.target.value})} placeholder="e.g. John Smith"/></div>
+              <div className="fg"><label className="fl">Username</label><input className="inp" value={f.username} onChange={e=>setF({...f,username:e.target.value})} placeholder="e.g. john01"/></div>
+            </div>
+            <div className="form-row">
+              <div className="fg"><label className="fl">Password</label><input className="inp" type="password" value={f.password} onChange={e=>setF({...f,password:e.target.value})}/></div>
+              <div className="fg"><label className="fl">Role</label>
+                <select className="sel" value={f.role} onChange={e=>setF({...f,role:e.target.value})}>
+                  <option value="waiter">Waiter</option><option value="chef">Chef</option><option value="cashier">Cashier</option>
+                </select>
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button className="btn btn-gold" style={{flex:1}} onClick={save}>Add Staff Member</button>
+              <button className="btn btn-ghost" onClick={()=>setShow(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MenuManager({d,up,toast}){
+  const [show,setShow]=useState(false);
+  const [edit,setEdit]=useState(null);
+  const [tab,setTab]=useState('All');
+  const [f,setF]=useState({name:'',cat:'',price:'',desc:'',veg:true});
+  const openAdd=()=>{setEdit(null);setF({name:'',cat:'',price:'',desc:'',veg:true});setShow(true);};
+  const openEdit=m=>{setEdit(m);setF({name:m.name,cat:m.cat,price:m.price,desc:m.desc||'',veg:m.veg!==undefined?m.veg:true});setShow(true);};
+  const save=()=>{
+    if(!f.name||!f.price||!f.cat){toast('Fill all required fields','warn','⚠');return;}
+    up(prev=>{
+      if(edit)return{...prev,menu:prev.menu.map(m=>m.id===edit.id?{...m,...f,price:+f.price}:m)};
+      return{...prev,menu:[...prev.menu,{id:Date.now(),...f,price:+f.price}]};
+    });
+    toast(edit?`${f.name} updated`:`${f.name} added to menu`,'success','✓');
+    setShow(false);
+  };
+  const del=id=>{up(prev=>({...prev,menu:prev.menu.filter(m=>m.id!==id)}));toast('Item removed from menu','info');};
+  const cats=['All',...new Set(d.menu.map(m=>m.cat))];
+  const filtered=tab==='All'?d.menu:d.menu.filter(m=>m.cat===tab);
+  return(
+    <div className="content">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
+        <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',fontFamily:'Playfair Display,serif'}}>Menu Management <span style={{fontSize:12,color:'var(--t3)',fontWeight:400}}>({d.menu.length} items)</span></div>
+        <button className="btn btn-gold" onClick={openAdd}>+ Add Item</button>
+      </div>
+      <div className="tabs">{cats.map(c=><div key={c} className={`tab ${tab===c?'active':''}`} onClick={()=>setTab(c)}>{c}</div>)}</div>
+      <div style={{display:'grid',gridTemplateColumns:'repeat(3,1fr)',gap:10}}>
+        {filtered.map(m=>(
+          <div key={m.id} className="card" style={{marginBottom:0,padding:14}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:6}}>
+              <div style={{flex:1}}>
+                <div style={{fontSize:9,color:'var(--t3)',textTransform:'uppercase',letterSpacing:'0.8px',marginBottom:3}}>{m.cat}</div>
+                <div style={{fontSize:13,fontWeight:600,color:'var(--t1)',lineHeight:1.3}}>{m.name}</div>
+                {m.desc&&<div style={{fontSize:11,color:'var(--t3)',marginTop:2}}>{m.desc}</div>}
+              </div>
+              <span style={{fontSize:9,background:m.veg?'var(--emrbg)':'var(--rubybg)',color:m.veg?'var(--emerald)':'var(--ruby)',border:`1px solid ${m.veg?'var(--emrddr)':'var(--rubyddr)'}`,borderRadius:4,padding:'2px 5px',fontWeight:700,marginLeft:6,flexShrink:0}}>{m.veg?'VEG':'NON'}</span>
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:8}}>
+              <span style={{fontSize:15,fontWeight:700,color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>₹{m.price}</span>
+              <div style={{display:'flex',gap:5}}>
+                <button className="btn btn-sm btn-ghost" onClick={()=>openEdit(m)}>Edit</button>
+                <button className="btn btn-sm btn-ruby" onClick={()=>del(m.id)}>Del</button>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      {show&&(
+        <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&setShow(false)}>
+          <div className="modal">
+            <div className="modal-title">{edit?'Edit Menu Item':'Add Menu Item'}<button className="modal-close" onClick={()=>setShow(false)}>✕</button></div>
+            <div className="form-row">
+              <div className="fg"><label className="fl">Item Name *</label><input className="inp" value={f.name} onChange={e=>setF({...f,name:e.target.value})} placeholder="e.g. Butter Chicken"/></div>
+              <div className="fg"><label className="fl">Category *</label><input className="inp" value={f.cat} onChange={e=>setF({...f,cat:e.target.value})} placeholder="e.g. Mains"/></div>
+            </div>
+            <div className="form-row">
+              <div className="fg"><label className="fl">Price (₹) *</label><input className="inp" type="number" value={f.price} onChange={e=>setF({...f,price:e.target.value})} placeholder="0"/></div>
+              <div className="fg"><label className="fl">Type</label>
+                <select className="sel" value={f.veg?'veg':'nonveg'} onChange={e=>setF({...f,veg:e.target.value==='veg'})}>
+                  <option value="veg">Vegetarian</option><option value="nonveg">Non-Vegetarian</option>
+                </select>
+              </div>
+            </div>
+            <div className="fg"><label className="fl">Description</label><input className="inp" value={f.desc} onChange={e=>setF({...f,desc:e.target.value})} placeholder="Short description..."/></div>
+            <div className="modal-footer">
+              <button className="btn btn-gold" style={{flex:1}} onClick={save}>{edit?'Save Changes':'Add to Menu'}</button>
+              <button className="btn btn-ghost" onClick={()=>setShow(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TablesView({d}){
+  const activeOrders=d.orders.filter(o=>!['paid','cancelled'].includes(o.status));
+  const tables=Array.from({length:20},(_,i)=>{
+    const order=activeOrders.find(o=>o.tableNo===i+1);
+    return{id:i+1,status:order?'occupied':'free',order};
+  });
+  return(
+    <div className="content">
+      <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',marginBottom:16,fontFamily:'Playfair Display,serif'}}>Restaurant Floor Plan</div>
+      <div style={{display:'flex',gap:12,marginBottom:16}}>
+        {[['free','var(--emerald)','var(--emrbg)','Free'],['occupied','var(--gold)','var(--goldbg)','Occupied']].map(([s,c,bg,l])=>(
+          <div key={s} style={{display:'flex',alignItems:'center',gap:6,fontSize:12,color:'var(--t2)'}}>
+            <div style={{width:12,height:12,borderRadius:3,background:bg,border:`1px solid ${c}`}}></div>{l}
+          </div>
+        ))}
+      </div>
+      <div className="table-grid" style={{gridTemplateColumns:'repeat(5,1fr)'}}>
+        {tables.map(t=>(
+          <div key={t.id} className={`tbl-card ${t.status}`}>
+            <div className="tbl-num" style={{color:t.status==='occupied'?'var(--gold)':'var(--t2)'}}>{t.id}</div>
+            <div style={{fontSize:10,color:'var(--t3)',marginBottom:6}}>Table {t.id}</div>
+            <StatusBadge status={t.status==='free'?'free':'busy'}/>
+            {t.order&&(
+              <div style={{marginTop:6,fontSize:10,color:'var(--t2)'}}>
+                <div className="mono">#{String(t.order.id).padStart(3,'0')}</div>
+                <StatusBadge status={t.order.status}/>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AllOrders({d}){
+  const [filter,setFilter]=useState('all');
+  const filtered=filter==='all'?d.orders:d.orders.filter(o=>o.status===filter);
+  return(
+    <div className="content">
+      <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',marginBottom:14,fontFamily:'Playfair Display,serif'}}>All Orders</div>
+      <div className="tabs">
+        {['all','pending','preparing','ready','billed','paid'].map(s=>(
+          <div key={s} className={`tab ${filter===s?'active':''}`} onClick={()=>setFilter(s)} style={{textTransform:'capitalize'}}>{s}</div>
+        ))}
+      </div>
+      <div className="card">
+        <div className="tbl-wrap">
+          <table>
+            <thead><tr><th>Order</th><th>Table</th><th>Waiter</th><th>Chef</th><th>Items</th><th>Subtotal</th><th>Grand Total</th><th>Payment</th><th>Status</th><th>Time</th></tr></thead>
+            <tbody>
+              {filtered.length===0?<tr><td colSpan={10}><div className="empty-state"><span className="empty-icon">📋</span><div className="empty-text">No orders</div></div></td></tr>:
+              filtered.slice().reverse().map(o=>{
+                const w=d.users.find(u=>u.id===o.waiterId);
+                const c=d.users.find(u=>u.id===o.chefId);
+                return(
+                  <tr key={o.id}>
+                    <td><span className="mono" style={{color:'var(--gold)',fontWeight:700}}>#ORD-{String(o.id).padStart(3,'0')}</span></td>
+                    <td>T{o.tableNo}</td>
+                    <td style={{fontSize:12}}>{w?.name||'—'}</td>
+                    <td style={{fontSize:12}}>{c?.name||'—'}</td>
+                    <td>{o.items.length}</td>
+                    <td>₹{o.total}</td>
+                    <td style={{color:'var(--cyan)',fontWeight:700}}>{o.bill?`₹${o.bill.grandTotal}`:'—'}</td>
+                    <td>{o.bill?<span className="badge b-gray">{o.bill.payMethod?.toUpperCase()}</span>:'—'}</td>
+                    <td><StatusBadge status={o.status}/></td>
+                    <td style={{fontSize:10,color:'var(--t3)',fontFamily:'DM Mono,monospace'}}>{new Date(o.createdAt).toLocaleTimeString()}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Reservations({d,up,toast}){
+  const [show,setShow]=useState(false);
+  const [f,setF]=useState({name:'',phone:'',date:'',time:'',guests:2,tableNo:1,notes:''});
+  const save=()=>{
+    if(!f.name||!f.date||!f.time){toast('Fill required fields','warn','⚠');return;}
+    up(prev=>({...prev,reservations:[...prev.reservations,{id:Date.now(),...f,status:'confirmed',createdAt:new Date().toISOString()}]}));
+    toast(`Reservation confirmed for ${f.name}`,'success','📅');
+    setShow(false);setF({name:'',phone:'',date:'',time:'',guests:2,tableNo:1,notes:''});
+  };
+  const cancel=id=>{up(prev=>({...prev,reservations:prev.reservations.map(r=>r.id===id?{...r,status:'cancelled'}:r)}));toast('Reservation cancelled','info');};
+  const reservations=d.reservations||[];
+  return(
+    <div className="content">
+      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:14}}>
+        <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',fontFamily:'Playfair Display,serif'}}>Reservations</div>
+        <button className="btn btn-gold" onClick={()=>setShow(true)}>+ New Reservation</button>
+      </div>
+      <div className="card">
+        <div className="tbl-wrap">
+          <table>
+            <thead><tr><th>Guest</th><th>Phone</th><th>Date</th><th>Time</th><th>Guests</th><th>Table</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              {reservations.length===0?<tr><td colSpan={8}><div className="empty-state"><span className="empty-icon">📅</span><div className="empty-text">No reservations yet</div></div></td></tr>:
+              reservations.slice().reverse().map(r=>(
+                <tr key={r.id}>
+                  <td style={{fontWeight:600,color:'var(--t1)'}}>{r.name}</td>
+                  <td className="mono" style={{fontSize:11}}>{r.phone}</td>
+                  <td>{r.date}</td>
+                  <td>{r.time}</td>
+                  <td>{r.guests} pax</td>
+                  <td>Table {r.tableNo}</td>
+                  <td><span className={`badge ${r.status==='confirmed'?'b-em':'b-ruby'}`}>{r.status}</span></td>
+                  <td>{r.status==='confirmed'&&<button className="btn btn-sm btn-ruby" onClick={()=>cancel(r.id)}>Cancel</button>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {show&&(
+        <div className="modal-overlay" onClick={e=>e.target===e.currentTarget&&setShow(false)}>
+          <div className="modal">
+            <div className="modal-title">New Reservation<button className="modal-close" onClick={()=>setShow(false)}>✕</button></div>
+            <div className="form-row">
+              <div className="fg"><label className="fl">Guest Name *</label><input className="inp" value={f.name} onChange={e=>setF({...f,name:e.target.value})}/></div>
+              <div className="fg"><label className="fl">Phone</label><input className="inp" value={f.phone} onChange={e=>setF({...f,phone:e.target.value})}/></div>
+            </div>
+            <div className="form-row">
+              <div className="fg"><label className="fl">Date *</label><input className="inp" type="date" value={f.date} onChange={e=>setF({...f,date:e.target.value})}/></div>
+              <div className="fg"><label className="fl">Time *</label><input className="inp" type="time" value={f.time} onChange={e=>setF({...f,time:e.target.value})}/></div>
+            </div>
+            <div className="form-row">
+              <div className="fg"><label className="fl">Guests</label><input className="inp" type="number" value={f.guests} onChange={e=>setF({...f,guests:+e.target.value})} min="1" max="20"/></div>
+              <div className="fg"><label className="fl">Table No.</label><input className="inp" type="number" value={f.tableNo} onChange={e=>setF({...f,tableNo:+e.target.value})} min="1" max="20"/></div>
+            </div>
+            <div className="fg"><label className="fl">Notes</label><input className="inp" value={f.notes} onChange={e=>setF({...f,notes:e.target.value})} placeholder="Special requests..."/></div>
+            <div className="modal-footer">
+              <button className="btn btn-gold" style={{flex:1}} onClick={save}>Confirm Reservation</button>
+              <button className="btn btn-ghost" onClick={()=>setShow(false)}>Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   WAITER PAGES
+═══════════════════════════════════════════════════ */
+function WaiterDashboard({d,user,setPage}){
+  const me=d.users.find(u=>u.id===user.id)||user;
+  const myOrders=d.orders.filter(o=>o.waiterId===user.id&&!['paid','cancelled'].includes(o.status));
+  const myBills=myOrders.filter(o=>o.status==='billed');
+  const totalEarned=d.orders.filter(o=>o.waiterId===user.id&&o.status==='paid').reduce((s,o)=>s+(o.bill?.grandTotal||0),0);
+  return(
+    <div className="content">
+      {myBills.length>0&&<div className="banner banner-vlt">⚡ {myBills.length} bill{myBills.length>1?'s':''} received from cashier — go to Bills tab to view & show customer!</div>}
+      <div className="pgrid pgrid-3">
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">My Status</div><div className="sc-val" style={{color:me.status==='free'?'var(--emerald)':'var(--gold)'}}>{me.status==='free'?'Available':'Busy'}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Active Orders</div><div className="sc-val">{myOrders.length}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Total Served</div><div className="sc-val" style={{color:'var(--cyan)',fontSize:20}}>₹{totalEarned.toLocaleString()}</div></div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+        <div className="card">
+          <div className="card-title">Active Orders <span className="card-sub">{myOrders.length} orders</span></div>
+          {myOrders.length===0?<div className="empty-state"><span className="empty-icon">🍽️</span><div className="empty-text">No active orders.<br/>Take a new order to get started.</div></div>:
+          myOrders.map(o=>(
+            <div className="oc" key={o.id} style={{borderColor:o.status==='ready'?'var(--sapddr)':o.status==='billed'?'var(--vltddr)':o.status==='preparing'?'var(--goldbdr)':'var(--br)'}}>
+              <div className="oc-head">
+                <span className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · Table {o.tableNo}</span>
+                <StatusBadge status={o.status}/>
+              </div>
+              <div style={{fontSize:11,color:'var(--t2)',marginBottom:6}}>{o.items.map(i=>`${i.name}×${i.qty}`).join(', ')}</div>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                <span style={{fontSize:11,color:'var(--t3)'}}>{o.status==='pending'?'Waiting for chef...':o.status==='preparing'?'Chef is preparing...':o.status==='ready'?'Food ready! Cashier billing...':o.status==='billed'?'Bill received — show customer!':'Processing'}</span>
+                <span style={{fontWeight:700,color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>₹{o.total}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="card">
+          <div className="card-title">Quick Actions</div>
+          <div style={{display:'flex',flexDirection:'column',gap:8}}>
+            <button className="btn btn-gold btn-lg" style={{justifyContent:'flex-start',gap:10}} onClick={()=>setPage('take-order')}>
+              <span style={{fontSize:18}}>➕</span> Take New Order
+            </button>
+            <button className="btn btn-sap" style={{justifyContent:'flex-start',gap:10,padding:'10px 14px'}} onClick={()=>setPage('my-orders')}>
+              <span style={{fontSize:18}}>📋</span> View All My Orders
+            </button>
+            <button className="btn btn-vlt" style={{justifyContent:'flex-start',gap:10,padding:'10px 14px'}} onClick={()=>setPage('my-bills')}>
+              <span style={{fontSize:18}}>🧾</span> View Bills {myBills.length>0&&<span style={{background:'var(--violet)',color:'#fff',borderRadius:10,padding:'1px 6px',fontSize:10,fontWeight:700}}>{myBills.length}</span>}
+            </button>
+          </div>
+          <div className="divider"/>
+          <div style={{fontSize:12,fontWeight:700,color:'var(--t2)',marginBottom:8,textTransform:'uppercase',letterSpacing:'0.7px',fontSize:10}}>Order Status Guide</div>
+          {[['pending','b-gray','Sent to kitchen, waiting for chef'],['preparing','b-gold','Chef is preparing your order'],['ready','b-sap','Food ready, cashier generating bill'],['billed','b-vlt','Bill sent to you from cashier'],['paid','b-em','Payment collected, order complete']].map(([s,c,desc])=>(
+            <div key={s} style={{display:'flex',alignItems:'center',gap:8,marginBottom:6}}>
+              <span className={`badge ${c}`}>{s.charAt(0).toUpperCase()+s.slice(1)}</span>
+              <span style={{fontSize:11,color:'var(--t3)'}}>{desc}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TakeOrder({d,up,user,setPage,toast}){
+  const [step,setStep]=useState(1);
+  const [tableNo,setTableNo]=useState('');
+  const [cart,setCart]=useState({});
+  const [catF,setCatF]=useState('All');
+  const [note,setNote]=useState('');
+  const add=item=>setCart(c=>({...c,[item.id]:{...item,qty:(c[item.id]?.qty||0)+1}}));
+  const rem=id=>setCart(c=>{const n={...c};if(n[id]?.qty>1)n[id]={...n[id],qty:n[id].qty-1};else delete n[id];return n;});
+  const cartItems=Object.values(cart);
+  const total=cartItems.reduce((s,i)=>s+i.price*i.qty,0);
+  const cats=['All',...new Set(d.menu.map(m=>m.cat))];
+  const filtered=catF==='All'?d.menu:d.menu.filter(m=>m.cat===catF);
+  const place=()=>{
+    if(!tableNo||cartItems.length===0)return;
+    const oid=d.nid;
+    up(prev=>({
+      ...prev,nid:prev.nid+1,
+      orders:[...prev.orders,{
+        id:oid,tableNo:parseInt(tableNo),waiterId:user.id,
+        items:cartItems.map(i=>({menuItemId:i.id,name:i.name,price:i.price,qty:i.qty})),
+        total,status:'pending',createdAt:new Date().toISOString(),note
+      }],
+      users:prev.users.map(u=>u.id===user.id?{...u,status:'busy'}:u),
+    }));
+    toast(`Order #ORD-${String(oid).padStart(3,'0')} sent to kitchen!`,'success','🍳');
+    setCart({});setTableNo('');setStep(1);setNote('');setPage('my-orders');
+  };
+  return(
+    <div className="content">
+      <div style={{display:'flex',gap:16}}>
+        <div style={{flex:1}}>
+          {step===1&&(
+            <>
+              <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',marginBottom:12,fontFamily:'Playfair Display,serif'}}>Step 1 — Enter Table Number</div>
+              <div className="card" style={{maxWidth:340}}>
+                <div className="fg"><label className="fl">Table Number *</label><input className="inp" type="number" value={tableNo} onChange={e=>setTableNo(e.target.value)} placeholder="Enter table number" min="1" style={{fontSize:18,fontWeight:700,textAlign:'center'}}/></div>
+                <div className="fg"><label className="fl">Special Note (optional)</label><input className="inp" value={note} onChange={e=>setNote(e.target.value)} placeholder="Allergies, preferences..."/></div>
+                <button className="btn btn-gold btn-lg" style={{width:'100%'}} onClick={()=>tableNo&&setStep(2)} disabled={!tableNo}>
+                  Continue to Menu →
+                </button>
+              </div>
+            </>
+          )}
+          {step===2&&(
+            <>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+                <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',fontFamily:'Playfair Display,serif'}}>Step 2 — Select Items (Table {tableNo})</div>
+                <button className="btn btn-ghost btn-sm" onClick={()=>setStep(1)}>← Back</button>
+              </div>
+              <div className="tabs">{cats.map(c=><div key={c} className={`tab ${catF===c?'active':''}`} onClick={()=>setCatF(c)}>{c}</div>)}</div>
+              <div className="menu-grid">
+                {filtered.map(item=>(
+                  <div key={item.id} className={`menu-card ${cart[item.id]?'sel':''}`}>
+                    <div className="menu-card-cat">{item.cat}</div>
+                    <div className="menu-card-name">{item.name}</div>
+                    {item.desc&&<div style={{fontSize:10,color:'var(--t3)',marginBottom:3}}>{item.desc}</div>}
+                    <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:4}}>
+                      <div className="menu-card-price">₹{item.price}</div>
+                      <span style={{fontSize:9,background:item.veg?'var(--emrbg)':'var(--rubybg)',color:item.veg?'var(--emerald)':'var(--ruby)',border:`1px solid ${item.veg?'var(--emrddr)':'var(--rubyddr)'}`,borderRadius:3,padding:'1px 4px',fontWeight:700}}>{item.veg?'V':'NV'}</span>
+                    </div>
+                    <div className="qty-ctrl">
+                      <button className="qty-btn" onClick={()=>rem(item.id)}>−</button>
+                      <span className="qty-val">{cart[item.id]?.qty||0}</span>
+                      <button className="qty-btn" onClick={()=>add(item)}>+</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <div style={{width:240,flexShrink:0}}>
+          <div className="card" style={{position:'sticky',top:0}}>
+            <div className="card-title">Order Cart</div>
+            <div style={{fontSize:11,color:'var(--t3)',marginBottom:8,fontFamily:'DM Mono,monospace'}}>{tableNo?`Table ${tableNo}`:'No table selected'}</div>
+            {cartItems.length===0?<div style={{color:'var(--t3)',fontSize:12,textAlign:'center',padding:'20px 0',lineHeight:1.6}}>No items added yet.<br/>Select from menu.</div>:
+            cartItems.map(i=>(
+              <div className="oc-item-row" key={i.id}>
+                <span style={{flex:1,color:'var(--t1)'}}>{i.name}</span>
+                <span style={{color:'var(--t3)',marginRight:6}}>×{i.qty}</span>
+                <span style={{color:'var(--gold)',fontWeight:700,fontFamily:'DM Mono,monospace'}}>₹{i.price*i.qty}</span>
+              </div>
+            ))}
+            {cartItems.length>0&&(
+              <>
+                <div className="divider"/>
+                <div style={{display:'flex',justifyContent:'space-between',fontSize:13,fontWeight:700,color:'var(--t1)',marginBottom:4}}>
+                  <span>Subtotal</span><span className="mono">₹{total}</span>
+                </div>
+                <div style={{fontSize:10,color:'var(--t3)',marginBottom:12}}>+GST & service charge on billing</div>
+              </>
+            )}
+            <button className="btn btn-gold" style={{width:'100%'}} onClick={place} disabled={!tableNo||cartItems.length===0}>
+              Send to Kitchen 🍳
+            </button>
+            {cartItems.length>0&&<button className="btn btn-ghost btn-sm" style={{width:'100%',marginTop:6}} onClick={()=>setCart({})}>Clear Cart</button>}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MyOrders({d,user}){
+  const [filter,setFilter]=useState('active');
+  const all=d.orders.filter(o=>o.waiterId===user.id);
+  const orders=filter==='active'?all.filter(o=>!['paid','cancelled'].includes(o.status)):filter==='paid'?all.filter(o=>o.status==='paid'):all;
+  return(
+    <div className="content">
+      <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',marginBottom:14,fontFamily:'Playfair Display,serif'}}>My Orders</div>
+      <div className="tabs">
+        {[['active','Active'],['paid','Paid'],['all','All']].map(([v,l])=>(
+          <div key={v} className={`tab ${filter===v?'active':''}`} onClick={()=>setFilter(v)}>{l}</div>
+        ))}
+      </div>
+      {orders.length===0?<div className="card"><div className="empty-state"><span className="empty-icon">📋</span><div className="empty-text">No orders in this category</div></div></div>:
+      orders.slice().reverse().map(o=>(
+        <div className="oc" key={o.id} style={{borderColor:o.status==='ready'?'var(--sapddr)':o.status==='billed'?'var(--vltddr)':o.status==='preparing'?'var(--goldbdr)':o.status==='paid'?'var(--emrddr)':'var(--br)'}}>
+          <div className="oc-head">
+            <span className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · Table {o.tableNo}</span>
+            <StatusBadge status={o.status}/>
+          </div>
+          {o.items.map((i,idx)=>(
+            <div className="oc-item-row" key={idx}>
+              <span>{i.name}</span><span>×{i.qty}</span><span style={{color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>₹{i.price*i.qty}</span>
+            </div>
+          ))}
+          <div className="oc-foot">
+            <div>
+              <div style={{fontSize:10,color:'var(--t3)',fontFamily:'DM Mono,monospace'}}>{new Date(o.createdAt).toLocaleTimeString()}</div>
+              {o.note&&<div style={{fontSize:10,color:'var(--t3)',marginTop:2}}>Note: {o.note}</div>}
+            </div>
+            <div style={{textAlign:'right'}}>
+              <div style={{fontWeight:700,color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>₹{o.total}</div>
+              {o.bill&&<div style={{fontSize:10,color:'var(--cyan)',marginTop:1}}>Total: ₹{o.bill.grandTotal}</div>}
+            </div>
+          </div>
+          {o.status==='billed'&&<div style={{marginTop:8,padding:'6px 10px',background:'var(--vltbg)',border:'1px solid var(--vltddr)',borderRadius:'var(--r)',fontSize:11,color:'var(--violet)',fontWeight:600}}>Bill received from cashier — go to Bills tab</div>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MyBills({d,up,user,toast}){
+  const [receiptOrder,setReceiptOrder]=useState(null);
+  const bills=d.orders.filter(o=>o.waiterId===user.id&&(o.status==='billed'||o.status==='paid'));
+  const markPaid=oid=>{
+    up(prev=>{
+      const remaining=prev.orders.filter(o=>o.waiterId===user.id&&o.status==='billed'&&o.id!==oid);
+      return{
+        ...prev,
+        orders:prev.orders.map(o=>o.id===oid?{...o,status:'paid'}:o),
+        users:remaining.length===0?prev.users.map(u=>u.id===user.id?{...u,status:'free'}:u):prev.users,
+      };
+    });
+    toast('Payment collected! Order marked as paid.','success','✓');
+  };
+  const waiterName=d.users.find(u=>u.id===user.id)?.name||'Waiter';
+  return(
+    <div className="content" style={{position:'relative'}}>
+      {receiptOrder&&<ReceiptModal order={receiptOrder} bill={receiptOrder.bill} waiterName={waiterName} onClose={()=>setReceiptOrder(null)}/>}
+      <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',marginBottom:14,fontFamily:'Playfair Display,serif'}}>Bills</div>
+      {bills.length===0?<div className="card"><div className="empty-state"><span className="empty-icon">🧾</span><div className="empty-text">No bills received yet.<br/>Bills will appear here once cashier generates them.</div></div></div>:
+      bills.map(o=>{
+        const b=o.bill||calcBill(o,0,'cash');
+        return(
+          <div key={o.id} className="card" style={{borderColor:o.status==='billed'?'var(--vltddr)':'var(--emrddr)'}}>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:12}}>
+              <div>
+                <div className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · Table {o.tableNo}</div>
+                <div style={{fontSize:11,color:'var(--t3)',marginTop:2}}>{new Date(o.createdAt).toLocaleString()}</div>
+              </div>
+              <StatusBadge status={o.status}/>
+            </div>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:8,marginBottom:12,padding:12,background:'var(--s2)',borderRadius:'var(--r)'}}>
+              <div><div style={{fontSize:10,color:'var(--t3)',marginBottom:3}}>Subtotal</div><div style={{fontWeight:700,color:'var(--t1)',fontFamily:'DM Mono,monospace'}}>₹{b.subtotal}</div></div>
+              <div><div style={{fontSize:10,color:'var(--t3)',marginBottom:3}}>Tax & Svc</div><div style={{fontWeight:700,color:'var(--t1)',fontFamily:'DM Mono,monospace'}}>₹{b.svcAmt+b.cgst+b.sgst}</div></div>
+              {b.discAmt>0&&<div><div style={{fontSize:10,color:'var(--t3)',marginBottom:3}}>Discount</div><div style={{fontWeight:700,color:'var(--emerald)',fontFamily:'DM Mono,monospace'}}>−₹{b.discAmt}</div></div>}
+              <div><div style={{fontSize:10,color:'var(--t3)',marginBottom:3}}>Grand Total</div><div style={{fontWeight:700,color:'var(--gold)',fontSize:16,fontFamily:'DM Mono,monospace'}}>₹{b.grandTotal}</div></div>
+              <div><div style={{fontSize:10,color:'var(--t3)',marginBottom:3}}>Payment</div><div style={{fontWeight:700,color:'var(--t1)',fontSize:11}}>{b.payMethod?.toUpperCase()}</div></div>
+            </div>
+            <div style={{display:'flex',gap:7,flexWrap:'wrap'}}>
+              <button className="btn btn-vlt" onClick={()=>setReceiptOrder({...o,bill:b})}>View Receipt</button>
+              {o.status==='billed'&&<button className="btn btn-em" onClick={()=>markPaid(o.id)}>✓ Customer Paid</button>}
+              {o.status==='paid'&&<span style={{fontSize:11,color:'var(--emerald)',fontWeight:600,alignSelf:'center'}}>✓ Payment collected</span>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   CHEF PAGES
+═══════════════════════════════════════════════════ */
+function KitchenQueue({d,up,user,toast}){
+  const me=d.users.find(u=>u.id===user.id)||user;
+  const pending=d.orders.filter(o=>o.status==='pending');
+  const preparing=d.orders.filter(o=>o.status==='preparing');
+  const myOrder=d.orders.find(o=>o.chefId===user.id&&o.status==='preparing');
+  const allChefs=d.users.filter(u=>u.role==='chef');
+  const start=oid=>{
+    up(prev=>({
+      ...prev,
+      orders:prev.orders.map(o=>o.id===oid?{...o,status:'preparing',chefId:user.id,startedAt:new Date().toISOString()}:o),
+      users:prev.users.map(u=>u.id===user.id?{...u,status:'preparing'}:u),
+    }));
+    toast('Started preparing! Update when done.','info','🍳');
+  };
+  const done=oid=>{
+    up(prev=>({
+      ...prev,
+      orders:prev.orders.map(o=>o.id===oid?{...o,status:'ready',completedAt:new Date().toISOString()}:o),
+      users:prev.users.map(u=>u.id===user.id?{...u,status:'free'}:u),
+    }));
+    toast('Order marked ready! Cashier notified.','success','✓');
+  };
+  return(
+    <div className="content">
+      <div className="pgrid pgrid-3">
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">My Status</div><div className="sc-val" style={{color:me.status==='free'?'var(--emerald)':'var(--gold)'}}>{me.status==='free'?'Free':'Preparing'}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">New Orders</div><div className="sc-val" style={{color:'var(--ruby)'}}>{pending.length}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">In Progress</div><div className="sc-val" style={{color:'var(--gold)'}}>{preparing.length}</div></div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+        <div>
+          <div className="card">
+            <div className="card-title" style={{color:'var(--ruby)'}}>
+              New Orders Queue
+              {pending.length>0&&<span className="badge b-ruby">{pending.length} waiting</span>}
+            </div>
+            {pending.length===0?<div className="empty-state"><span className="empty-icon">✅</span><div className="empty-text">Kitchen is clear!<br/>No new orders.</div></div>:
+            pending.map(o=>{
+              const w=d.users.find(u=>u.id===o.waiterId);
+              return(
+                <div className="oc" key={o.id} style={{borderColor:'var(--rubyddr)'}}>
+                  <div className="oc-head">
+                    <span className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · Table {o.tableNo}</span>
+                    <StatusBadge status="pending"/>
+                  </div>
+                  <div style={{fontSize:10,color:'var(--t3)',marginBottom:6}}>Waiter: {w?.name} · {new Date(o.createdAt).toLocaleTimeString()}</div>
+                  {o.note&&<div style={{fontSize:10,color:'var(--gold)',marginBottom:6,padding:'3px 6px',background:'var(--goldbg)',borderRadius:4}}>Note: {o.note}</div>}
+                  {o.items.map((i,idx)=><div className="oc-item-row" key={idx}><span style={{fontWeight:600,color:'var(--t1)'}}>{i.name}</span><span style={{color:'var(--gold)',fontWeight:700}}>×{i.qty}</span></div>)}
+                  <div style={{marginTop:10}}>
+                    {me.status==='free'?
+                      <button className="btn btn-gold" style={{width:'100%'}} onClick={()=>start(o.id)}>▶ Start Preparing</button>:
+                      <div style={{fontSize:11,color:'var(--t3)',textAlign:'center',padding:'6px',background:'var(--s3)',borderRadius:'var(--r)'}}>Finish your current order first</div>
+                    }
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="card">
+            <div className="card-title">All Chefs</div>
+            <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>
+              {allChefs.map(c=>(
+                <div key={c.id} className="chef-card" style={{borderColor:c.id===user.id?'var(--emrddr)':'var(--br)'}}>
+                  <div className="chef-avatar" style={{background:c.status==='free'?'var(--emerald)':'var(--gold)',color:'#080b12'}}>{c.avatar||c.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+                  <div className="chef-name">{c.name}</div>
+                  <StatusBadge status={c.status==='free'?'free':'preparing_chef'}/>
+                  {c.id===user.id&&<div style={{fontSize:10,color:'var(--emerald)',marginTop:4}}>← You</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div>
+          {myOrder&&(
+            <div className="card" style={{borderColor:'var(--goldbdr)',marginBottom:14}}>
+              <div className="card-title" style={{color:'var(--gold)'}}>
+                Your Current Order
+                <span className="badge b-gold"><span className="dot d-gold"></span>Preparing</span>
+              </div>
+              <div className="oc-id" style={{marginBottom:4}}>#ORD-{String(myOrder.id).padStart(3,'0')}</div>
+              <div style={{fontSize:11,color:'var(--t3)',marginBottom:10}}>Table {myOrder.tableNo} · {myOrder.items.reduce((s,i)=>s+i.qty,0)} total items</div>
+              {myOrder.note&&<div style={{fontSize:11,color:'var(--gold)',marginBottom:10,padding:'6px 8px',background:'var(--goldbg)',borderRadius:'var(--r)'}}>Customer note: {myOrder.note}</div>}
+              {myOrder.items.map((i,idx)=>(
+                <div className="oc-item-row" key={idx}>
+                  <span style={{fontWeight:600,color:'var(--t1)'}}>{i.name}</span>
+                  <span style={{color:'var(--gold)',fontWeight:700}}>×{i.qty}</span>
+                  <span style={{color:'var(--t2)',fontFamily:'DM Mono,monospace'}}>₹{i.price*i.qty}</span>
+                </div>
+              ))}
+              <button className="btn btn-em btn-lg" style={{width:'100%',marginTop:14}} onClick={()=>done(myOrder.id)}>
+                ✓ Mark as Ready — Notify Cashier
+              </button>
+            </div>
+          )}
+          <div className="card">
+            <div className="card-title">Orders Being Prepared</div>
+            {preparing.length===0?<div className="empty-state"><span className="empty-icon">🍳</span><div className="empty-text">Nothing in preparation</div></div>:
+            preparing.map(o=>{
+              const chef=d.users.find(u=>u.id===o.chefId);
+              return(
+                <div className="oc" key={o.id} style={{borderColor:'var(--goldbdr)'}}>
+                  <div className="oc-head"><span className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · T{o.tableNo}</span><StatusBadge status="preparing"/></div>
+                  <div style={{fontSize:11,color:'var(--t3)'}}>Chef: {chef?.name||'Unknown'}</div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChefHistory({d,user}){
+  const history=d.orders.filter(o=>o.chefId===user.id&&['ready','billed','paid'].includes(o.status));
+  return(
+    <div className="content">
+      <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',marginBottom:14,fontFamily:'Playfair Display,serif'}}>Order History</div>
+      <div className="pgrid pgrid-3">
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Total Prepared</div><div className="sc-val">{history.length}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Items Cooked</div><div className="sc-val" style={{color:'var(--emerald)'}}>{history.reduce((s,o)=>s+o.items.reduce((ss,i)=>ss+i.qty,0),0)}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Revenue Generated</div><div className="sc-val" style={{color:'var(--gold)',fontSize:20}}>₹{history.filter(o=>o.status==='paid').reduce((s,o)=>s+o.total,0).toLocaleString()}</div></div>
+      </div>
+      {history.length===0?<div className="card"><div className="empty-state"><span className="empty-icon">✅</span><div className="empty-text">No completed orders yet</div></div></div>:
+      history.slice().reverse().map(o=>(
+        <div className="oc" key={o.id} style={{borderColor:'var(--emrddr)'}}>
+          <div className="oc-head"><span className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · Table {o.tableNo}</span><StatusBadge status={o.status}/></div>
+          <div style={{fontSize:11,color:'var(--t2)',marginBottom:4}}>{o.items.map(i=>`${i.name}×${i.qty}`).join(' · ')}</div>
+          <div className="oc-foot">
+            <span style={{fontSize:10,color:'var(--t3)',fontFamily:'DM Mono,monospace'}}>{new Date(o.createdAt).toLocaleString()}</span>
+            <span style={{fontWeight:700,color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>₹{o.total}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   CASHIER PAGES
+═══════════════════════════════════════════════════ */
+function CashierDashboard({d}){
+  const ready=d.orders.filter(o=>o.status==='ready');
+  const billed=d.orders.filter(o=>o.status==='billed');
+  const paid=d.orders.filter(o=>o.status==='paid');
+  const revenue=paid.reduce((s,o)=>s+(o.bill?.grandTotal||0),0);
+  return(
+    <div className="content">
+      <div className="pgrid pgrid-4">
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-icon" style={{background:'var(--sapbg)'}}>🔔</div><div className="sc-label">Ready for Bill</div><div className="sc-val" style={{color:'var(--sapphire)'}}>{ready.length}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-icon" style={{background:'var(--vltbg)'}}>🧾</div><div className="sc-label">Bills Sent</div><div className="sc-val" style={{color:'var(--violet)'}}>{billed.length}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-icon" style={{background:'var(--emrbg)'}}>✓</div><div className="sc-label">Paid Orders</div><div className="sc-val" style={{color:'var(--emerald)'}}>{paid.length}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-icon" style={{background:'var(--cyanbg)'}}>💰</div><div className="sc-label">Revenue Collected</div><div className="sc-val" style={{color:'var(--cyan)',fontSize:20}}>₹{revenue.toLocaleString()}</div></div>
+      </div>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:14}}>
+        <div className="card">
+          <div className="card-title" style={{color:'var(--sapphire)'}}>Awaiting Billing <span className="badge b-sap">{ready.length}</span></div>
+          {ready.length===0?<div className="empty-state"><span className="empty-icon">✓</span><div className="empty-text">No orders to bill right now</div></div>:
+          ready.map(o=>{
+            const w=d.users.find(u=>u.id===o.waiterId);
+            return(
+              <div className="oc" key={o.id} style={{borderColor:'var(--sapddr)'}}>
+                <div className="oc-head"><span className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · Table {o.tableNo}</span><span style={{fontSize:11,color:'var(--t3)'}}>Waiter: {w?.name}</span></div>
+                <div style={{fontSize:12,color:'var(--t2)',marginBottom:4}}>{o.items.map(i=>`${i.name}×${i.qty}`).join(', ')}</div>
+                <div style={{fontWeight:700,color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>₹{o.total} subtotal</div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="card">
+          <div className="card-title" style={{color:'var(--violet)'}}>Billed — Awaiting Payment</div>
+          {billed.length===0?<div className="empty-state"><span className="empty-icon">⏳</span><div className="empty-text">No pending payments</div></div>:
+          billed.map(o=>{
+            const w=d.users.find(u=>u.id===o.waiterId);
+            return(
+              <div className="oc" key={o.id} style={{borderColor:'var(--vltddr)'}}>
+                <div className="oc-head"><span className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · Table {o.tableNo}</span><span style={{fontWeight:700,color:'var(--violet)',fontFamily:'DM Mono,monospace'}}>₹{o.bill?.grandTotal}</span></div>
+                <div style={{fontSize:11,color:'var(--t3)'}}>Waiter: {w?.name} · {o.bill?.payMethod?.toUpperCase()}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="card">
+        <div className="card-title">Recent Paid Orders</div>
+        {paid.length===0?<div className="empty-state"><span className="empty-icon">💰</span><div className="empty-text">No paid orders yet</div></div>:
+        <div className="tbl-wrap"><table>
+          <thead><tr><th>Order</th><th>Table</th><th>Subtotal</th><th>Discount</th><th>Grand Total</th><th>Payment</th><th>Time</th></tr></thead>
+          <tbody>{paid.slice().reverse().slice(0,8).map(o=>(
+            <tr key={o.id}>
+              <td><span className="mono" style={{color:'var(--gold)',fontWeight:700}}>#ORD-{String(o.id).padStart(3,'0')}</span></td>
+              <td>T{o.tableNo}</td>
+              <td>₹{o.total}</td>
+              <td style={{color:'var(--emerald)'}}>{o.bill?.discAmt>0?`-₹${o.bill.discAmt}`:'—'}</td>
+              <td style={{fontWeight:700,color:'var(--cyan)',fontFamily:'DM Mono,monospace'}}>₹{o.bill?.grandTotal}</td>
+              <td><span className="badge b-gray">{o.bill?.payMethod?.toUpperCase()}</span></td>
+              <td style={{fontSize:10,color:'var(--t3)',fontFamily:'DM Mono,monospace'}}>{new Date(o.createdAt).toLocaleTimeString()}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>}
+      </div>
+    </div>
+  );
+}
+
+function GenerateBills({d,up,toast}){
+  const [sel,setSel]=useState(null);
+  const [discount,setDiscount]=useState(0);
+  const [payMethod,setPayMethod]=useState('cash');
+  const [receiptOrder,setReceiptOrder]=useState(null);
+  const ready=d.orders.filter(o=>o.status==='ready');
+  const selOrder=ready.find(o=>o.id===sel);
+  const preview=selOrder?calcBill(selOrder,discount,payMethod):null;
+  const generate=()=>{
+    if(!selOrder)return;
+    const bill=calcBill(selOrder,discount,payMethod);
+    up(prev=>({...prev,orders:prev.orders.map(o=>o.id===selOrder.id?{...o,status:'billed',bill}:o)}));
+    toast(`Bill of ₹${bill.grandTotal} sent to waiter!`,'success','🧾');
+    setReceiptOrder({...selOrder,bill});
+    setSel(null);setDiscount(0);setPayMethod('cash');
+  };
+  const waiterName=(oid)=>d.users.find(u=>u.id===d.orders.find(o=>o.id===oid)?.waiterId)?.name||'Waiter';
+  return(
+    <div className="content" style={{position:'relative'}}>
+      {receiptOrder&&<ReceiptModal order={receiptOrder} bill={receiptOrder.bill} waiterName={waiterName(receiptOrder.id)} onClose={()=>setReceiptOrder(null)}/>}
+      <div style={{fontSize:15,fontWeight:700,color:'var(--t1)',marginBottom:14,fontFamily:'Playfair Display,serif'}}>Generate Bills</div>
+      {ready.length===0&&(
+        <div className="banner banner-sap">All ready orders have been billed. Waiting for more orders to be completed.</div>
+      )}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+        <div>
+          <div className="card">
+            <div className="card-title">Select Order to Bill</div>
+            {ready.length===0?<div className="empty-state"><span className="empty-icon">🔔</span><div className="empty-text">No orders ready for billing yet</div></div>:
+            ready.map(o=>{
+              const w=d.users.find(u=>u.id===o.waiterId);
+              return(
+                <div className="oc" key={o.id}
+                  style={{borderColor:sel===o.id?'var(--goldbdr)':'var(--sapddr)',cursor:'pointer',background:sel===o.id?'var(--goldbg)':'var(--s2)'}}
+                  onClick={()=>setSel(sel===o.id?null:o.id)}
+                >
+                  <div className="oc-head"><span className="oc-id">#ORD-{String(o.id).padStart(3,'0')} · Table {o.tableNo}</span><StatusBadge status="ready"/></div>
+                  <div style={{fontSize:10,color:'var(--t3)',marginBottom:6}}>Waiter: {w?.name} · {new Date(o.createdAt).toLocaleTimeString()}</div>
+                  {o.items.map((i,idx)=><div className="oc-item-row" key={idx}><span>{i.name}</span><span>×{i.qty}</span><span style={{color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>₹{i.price*i.qty}</span></div>)}
+                  <div className="oc-foot"><span></span><span style={{fontWeight:700,color:'var(--gold)',fontFamily:'DM Mono,monospace'}}>₹{o.total}</span></div>
+                  {sel===o.id&&<div style={{marginTop:8,fontSize:11,color:'var(--gold)'}}>Selected — configure bill on the right →</div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div>
+          {selOrder?(
+            <div className="card" style={{borderColor:'var(--goldbdr)'}}>
+              <div className="card-title" style={{color:'var(--gold)'}}>Configure Bill</div>
+              <div style={{fontSize:13,fontWeight:700,color:'var(--t1)',marginBottom:14,fontFamily:'DM Mono,monospace'}}>#ORD-{String(selOrder.id).padStart(3,'0')} · Table {selOrder.tableNo}</div>
+              <div className="fg">
+                <label className="fl">Apply Discount</label>
+                <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>
+                  {[0,5,10,15,20,25].map(v=>(
+                    <button key={v} className={`btn btn-sm ${discount===v?'btn-gold':'btn-ghost'}`} onClick={()=>setDiscount(v)}>
+                      {v===0?'None':`${v}%`}
+                    </button>
+                  ))}
+                </div>
+                {discount>0&&<div style={{fontSize:10,color:'var(--emerald)',marginTop:4}}>Saving ₹{preview?.discAmt} for customer</div>}
+              </div>
+              <div className="fg">
+                <label className="fl">Payment Method</label>
+                <div style={{display:'flex',gap:5}}>
+                  {[['cash','💵 Cash'],['card','💳 Card'],['upi','📱 UPI']].map(([v,l])=>(
+                    <button key={v} className={`btn ${payMethod===v?'btn-gold':'btn-ghost'}`} onClick={()=>setPayMethod(v)}>{l}</button>
+                  ))}
+                </div>
+              </div>
+              {preview&&(
+                <div style={{background:'var(--s2)',border:'1px solid var(--br)',borderRadius:'var(--r2)',padding:14,marginBottom:14}}>
+                  <div style={{fontSize:11,fontWeight:700,color:'var(--t3)',textTransform:'uppercase',letterSpacing:'0.7px',marginBottom:10}}>Bill Preview</div>
+                  {[
+                    ['Subtotal',`₹${preview.subtotal}`,'var(--t1)'],
+                    ...(preview.discAmt>0?[[`Discount (${discount}%)`,`−₹${preview.discAmt}`,'var(--emerald)']]:[] ),
+                    ['Service Charge (10%)',`₹${preview.svcAmt}`,'var(--t2)'],
+                    ['CGST (2.5%)',`₹${preview.cgst}`,'var(--t2)'],
+                    ['SGST (2.5%)',`₹${preview.sgst}`,'var(--t2)'],
+                  ].map(([l,v,c],i)=>(
+                    <div key={i} style={{display:'flex',justifyContent:'space-between',fontSize:12,padding:'3px 0',color:c}}>
+                      <span>{l}</span><span className="mono">{v}</span>
+                    </div>
+                  ))}
+                  <div style={{height:1,background:'var(--br2)',margin:'8px 0'}}></div>
+                  <div style={{display:'flex',justifyContent:'space-between',fontSize:16,fontWeight:800,color:'var(--gold)'}}>
+                    <span>Grand Total</span><span className="mono">₹{preview.grandTotal}</span>
+                  </div>
+                </div>
+              )}
+              <button className="btn btn-gold btn-lg" style={{width:'100%'}} onClick={generate}>
+                Generate Bill & Send to Waiter 🧾
+              </button>
+            </div>
+          ):(
+            <div className="card">
+              <div className="empty-state"><span className="empty-icon">←</span><div className="empty-text">Select a ready order from the left to configure and generate bill</div></div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PaymentsPage({d,up,toast}){
+  const [receiptOrder,setReceiptOrder]=useState(null);
+  const billed=d.orders.filter(o=>o.status==='billed');
+  const paid=d.orders.filter(o=>o.status==='paid');
+  const revenue=paid.reduce((s,o)=>s+(o.bill?.grandTotal||0),0);
+  const payMethods={cash:0,card:0,upi:0};
+  paid.forEach(o=>{if(o.bill?.payMethod&&payMethods[o.bill.payMethod]!==undefined)payMethods[o.bill.payMethod]++;});
+  const waiterName=(oid)=>d.users.find(u=>u.id===d.orders.find(o=>o.id===oid)?.waiterId)?.name||'Waiter';
+  return(
+    <div className="content" style={{position:'relative'}}>
+      {receiptOrder&&<ReceiptModal order={receiptOrder} bill={receiptOrder.bill} waiterName={waiterName(receiptOrder.id)} onClose={()=>setReceiptOrder(null)}/>}
+      <div className="pgrid pgrid-3" style={{marginBottom:16}}>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Total Revenue</div><div className="sc-val" style={{color:'var(--gold)',fontSize:22}}>₹{revenue.toLocaleString()}</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Pending Collection</div><div className="sc-val" style={{color:'var(--violet)'}}>{billed.length}</div><div className="sc-sub">₹{billed.reduce((s,o)=>s+(o.bill?.grandTotal||0),0).toLocaleString()} pending</div></div>
+        <div className="sc" style={{background:'var(--s2)'}}><div className="sc-label">Avg Bill Value</div><div className="sc-val" style={{color:'var(--cyan)',fontSize:22}}>₹{paid.length?Math.round(revenue/paid.length).toLocaleString():0}</div></div>
+      </div>
+      {billed.length>0&&(
+        <div className="card">
+          <div className="card-title" style={{color:'var(--violet)'}}>Pending Payments <span className="badge b-vlt">{billed.length}</span></div>
+          <div className="tbl-wrap"><table>
+            <thead><tr><th>Order</th><th>Table</th><th>Waiter</th><th>Grand Total</th><th>Payment Method</th><th>View</th></tr></thead>
+            <tbody>{billed.map(o=>{
+              const w=d.users.find(u=>u.id===o.waiterId);
+              return(
+                <tr key={o.id}>
+                  <td><span className="mono" style={{color:'var(--gold)',fontWeight:700}}>#ORD-{String(o.id).padStart(3,'0')}</span></td>
+                  <td>T{o.tableNo}</td>
+                  <td>{w?.name}</td>
+                  <td style={{fontWeight:700,color:'var(--violet)',fontFamily:'DM Mono,monospace'}}>₹{o.bill?.grandTotal}</td>
+                  <td><span className="badge b-gray">{o.bill?.payMethod?.toUpperCase()}</span></td>
+                  <td><button className="btn btn-sm btn-vlt" onClick={()=>setReceiptOrder({...o,bill:o.bill||calcBill(o,0,'cash')})}>Receipt</button></td>
+                </tr>
+              );
+            })}</tbody>
+          </table></div>
+        </div>
+      )}
+      <div className="card">
+        <div className="card-title">Payment Summary</div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:10,marginBottom:14}}>
+          {[['cash','💵','Cash',payMethods.cash,'var(--gold)'],['card','💳','Card',payMethods.card,'var(--sapphire)'],['upi','📱','UPI',payMethods.upi,'var(--violet)']].map(([m,icon,l,cnt,c])=>(
+            <div key={m} style={{background:'var(--s2)',border:'1px solid var(--br)',borderRadius:'var(--r2)',padding:14,textAlign:'center'}}>
+              <div style={{fontSize:22,marginBottom:6}}>{icon}</div>
+              <div style={{fontSize:22,fontWeight:800,color:c,fontFamily:'DM Mono,monospace'}}>{cnt}</div>
+              <div style={{fontSize:11,color:'var(--t3)',marginTop:3}}>{l} payments</div>
+            </div>
+          ))}
+        </div>
+        <div className="card-title" style={{marginBottom:10}}>All Paid Orders</div>
+        {paid.length===0?<div className="empty-state"><span className="empty-icon">💰</span><div className="empty-text">No paid orders yet</div></div>:
+        <div className="tbl-wrap"><table>
+          <thead><tr><th>Order</th><th>Table</th><th>Subtotal</th><th>Discount</th><th>Tax+Svc</th><th>Grand Total</th><th>Payment</th><th>Receipt</th></tr></thead>
+          <tbody>{paid.slice().reverse().map(o=>(
+            <tr key={o.id}>
+              <td><span className="mono" style={{color:'var(--gold)',fontWeight:700}}>#ORD-{String(o.id).padStart(3,'0')}</span></td>
+              <td>T{o.tableNo}</td>
+              <td>₹{o.total}</td>
+              <td style={{color:'var(--emerald)'}}>{o.bill?.discAmt>0?`-₹${o.bill.discAmt}`:'—'}</td>
+              <td>₹{(o.bill?.svcAmt||0)+(o.bill?.cgst||0)+(o.bill?.sgst||0)}</td>
+              <td style={{fontWeight:700,color:'var(--cyan)',fontFamily:'DM Mono,monospace'}}>₹{o.bill?.grandTotal}</td>
+              <td><span className="badge b-gray">{o.bill?.payMethod?.toUpperCase()}</span></td>
+              <td><button className="btn btn-sm btn-cyan" onClick={()=>setReceiptOrder({...o,bill:o.bill||calcBill(o,0,'cash')})}>View</button></td>
+            </tr>
+          ))}</tbody>
+        </table></div>}
+      </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   MAIN APP
+═══════════════════════════════════════════════════ */
+function App(){
+  const [d,up]=useStore();
+  const [user,setUser]=useState(null);
+  const [page,setPage]=useState('dashboard');
+  const [collapsed,setCollapsed]=useState(false);
+  const [notifOpen,setNotifOpen]=useState(false);
+  const {toasts,add:toast,remove:removeToast}=useToast();
+  const notifRef=useRef(null);
+
+  useEffect(()=>{
+    const handler=e=>{if(notifRef.current&&!notifRef.current.contains(e.target))setNotifOpen(false);};
+    document.addEventListener('mousedown',handler);
+    return()=>document.removeEventListener('mousedown',handler);
+  },[]);
+
+  const pageTitles={
+    dashboard:'Dashboard',analytics:'Analytics',staff:'Staff Management',menu:'Menu Management',
+    tables:'Tables Overview',orders:'All Orders',reservations:'Reservations',
+    'take-order':'Take Order','my-orders':'My Orders','my-bills':'Bills',
+    history:'Order History',billing:'Generate Bills',payments:'Payments',
+  };
+
+  if(!user)return <LoginPage onLogin={u=>{setUser(u);setPage('dashboard');}}/>;
+
+  const renderPage=()=>{
+    const r=user.role;
+    if(r==='admin'){
+      if(page==='dashboard')return <AdminDashboard d={d} toast={toast}/>;
+      if(page==='analytics')return <Analytics d={d}/>;
+      if(page==='staff')return <StaffManager d={d} up={up} toast={toast}/>;
+      if(page==='menu')return <MenuManager d={d} up={up} toast={toast}/>;
+      if(page==='tables')return <TablesView d={d}/>;
+      if(page==='orders')return <AllOrders d={d}/>;
+      if(page==='reservations')return <Reservations d={d} up={up} toast={toast}/>;
+    }
+    if(r==='waiter'){
+      if(page==='dashboard')return <WaiterDashboard d={d} user={user} setPage={setPage}/>;
+      if(page==='take-order')return <TakeOrder d={d} up={up} user={user} setPage={setPage} toast={toast}/>;
+      if(page==='my-orders')return <MyOrders d={d} user={user}/>;
+      if(page==='my-bills')return <MyBills d={d} up={up} user={user} toast={toast}/>;
+    }
+    if(r==='chef'){
+      if(page==='dashboard')return <KitchenQueue d={d} up={up} user={user} toast={toast}/>;
+      if(page==='history')return <ChefHistory d={d} user={user}/>;
+    }
+    if(r==='cashier'){
+      if(page==='dashboard')return <CashierDashboard d={d}/>;
+      if(page==='billing')return <GenerateBills d={d} up={up} toast={toast}/>;
+      if(page==='payments')return <PaymentsPage d={d} up={up} toast={toast}/>;
+    }
+    return <div className="content"><div className="empty-state"><span className="empty-icon">🔍</span><div className="empty-text">Page not found</div></div></div>;
+  };
+
+  return(
+    <div className="app">
+      <Sidebar user={user} page={page} setPage={setPage} onLogout={()=>{setUser(null);setPage('dashboard');}} d={d} collapsed={collapsed} setCollapsed={setCollapsed}/>
+      <div className="wrap-rel">
+        <Toast toasts={toasts} remove={removeToast}/>
+        <div ref={notifRef} style={{position:'relative'}}>
+          <Topbar title={pageTitles[page]||'Dashboard'} user={user} d={d} onNotifClick={()=>setNotifOpen(!notifOpen)} notifOpen={notifOpen}/>
+        </div>
+        {renderPage()}
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.render(<App/>,document.getElementById('root'));
+</script>
+</body>
+</html>
