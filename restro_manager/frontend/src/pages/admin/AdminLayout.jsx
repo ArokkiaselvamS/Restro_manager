@@ -403,6 +403,8 @@ function StaffManager({ toast }) {
         'Failed to create user'
       toast(msg,'error','?')
     }
+  }
+
   const del = async id => { if (!confirm('Delete this staff member?')) return; await usersAPI.delete(id); load(); toast('Staff member removed','info') }
   const tog = async (id, active) => { await usersAPI.update(id, { active: !active }); load() }
   const resetPwd = async id => {
@@ -499,6 +501,7 @@ function StaffManager({ toast }) {
             <button className="btn btn-ghost" onClick={() => setShow(false)}>Cancel</button>
           </div>
         </Modal>
+      )}
       {created?.app_password && (
         <Modal title="App Password (One-time)" onClose={() => setCreated(null)} maxWidth={480}>
           <div style={{ fontSize: 12, color: 'var(--t2)', marginBottom: 12 }}>
@@ -520,7 +523,6 @@ function StaffManager({ toast }) {
             <button className="btn btn-ghost" onClick={() => setCreated(null)}>Close</button>
           </div>
         </Modal>
-      )}
       )}
     </div>
   )
@@ -840,10 +842,12 @@ function AdminAccount({ toast }) {
           <label className="form-label">Current Password</label>
           <input className="inp" type="password" value={currentPassword} onChange={e => setCurrentPassword(e.target.value)} placeholder="Enter current password" autoComplete="current-password" />
         </div>
+
         <div className="form-group">
           <label className="form-label">New Password</label>
           <input className="inp" type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="Enter new password" autoComplete="new-password" />
         </div>
+
         <div className="form-group">
           <label className="form-label">Confirm New Password</label>
           <input className="inp" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Re-enter new password" autoComplete="new-password" />
@@ -856,6 +860,7 @@ function AdminAccount({ toast }) {
     </div>
   )
 }
+
 
 export default function AdminLayout() {
   const { user } = useAuth()
